@@ -1,0 +1,63 @@
+{
+ "version": "0.1.0",
+ "titleId": "PCSG00947",
+ "gameVersion": "1.02",
+ "files": [
+  {
+   "patch": "eboot.bin.xdelta",
+   "source": {
+    "path": "eboot.bin.elf",
+    "origin": "eboot",
+    "size": 15637156,
+    "sha1": "b9af75c81161ea4a063080a9644c466564c16ba9"
+   },
+   "target": {
+    "path": "rePatch/PCSG00947/eboot.bin",
+    "size": 15641252,
+    "sha1": "8a76c5062de7265dd4f6b2a8120051c1a0a2c911"
+   }
+  },
+  {
+   "patch": "patch/data/data.apk.xdelta",
+   "source": {
+    "path": "patch/data/data.apk",
+    "origin": "patch",
+    "size": 37314144,
+    "sha1": "6392f878bc1bcbe5726d8005d7a1ea5c4d63a93a"
+   },
+   "target": {
+    "path": "rePatch/PCSG00947/patch/data/data.apk",
+    "size": 43026672,
+    "sha1": "21f9bc0a6ed68d5a6fb30044fdaddd25c4efadba"
+   }
+  },
+  {
+   "patch": "patch/data/data_rom.apk.xdelta",
+   "source": {
+    "path": "patch/data/data_rom.apk",
+    "origin": "patch",
+    "size": 89740800,
+    "sha1": "3c9f23bc2df71c0487d306721a0800dcb2f0ef97"
+   },
+   "target": {
+    "path": "rePatch/PCSG00947/patch/data/data_rom.apk",
+    "size": 90100848,
+    "sha1": "c758fa658c42c8479c452f0085e60b9035433bfb"
+   }
+  },
+  {
+   "patch": "patch/data/pack.idx.xdelta",
+   "source": {
+    "path": "patch/data/pack.idx",
+    "origin": "patch",
+    "size": 114064,
+    "sha1": "bdd6d1b1df223ed772669f510b0432b118da5c79"
+   },
+   "target": {
+    "path": "rePatch/PCSG00947/patch/data/pack.idx",
+    "size": 115808,
+    "sha1": "8f634cbde9c857487dfb3b20e23bdf3c9bafa2b2"
+   }
+  }
+ ]
+}
