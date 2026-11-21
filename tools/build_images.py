@@ -124,13 +124,30 @@ def topmenu():
     return edits(*items)
 
 
-def dialog(path_ark):
-    s = ark.sprites(game_file(path_ark))
+def dialog():
+    """dialog.gxt: button words. Their sprites are texture 0 (dialog.gxt) in both dialog.ark and dialog_result.ark;
+    dialog_result.ark adds the page words."""
+    s = ark.sprites(game_file('data/dialog/dialog_result.ark'))
     words = {'word_ok': 'OK', 'word_decide': 'Select', 'word_cancel': 'Cancel', 'word_retry': 'Retry',
              'word_exit': 'Quit', 'word_next_page': 'Next', 'word_back_page': 'Back'}
-    items = [(ark.box(s, k), v, DLG, None) for k, v in words.items() if k in s and s[k][0] == 0]
-    if 'word_back_page' not in s:          # dialog.gxt has the page words without sprites
-        items += [((43, 26, 117, 52), 'Back', DLG, None), ((0, 104, 74, 130), 'Next', DLG, None)]
+    return edits(*[(ark.box(s, k), v, DLG, None) for k, v in words.items() if s[k][0] == 0])
+
+
+RESULT_WORD = Style(font='arialbd.ttf', size=18, fill=(255, 255, 255), outline=(25, 30, 45), ow=1, align='left',
+                    indent=1)
+
+
+def dialog_result():
+    """dialog_result.gxt (texture 2 of dialog_result.ark): level-up and bonus popups on the result screen."""
+    s = ark.sprites(game_file('data/dialog/dialog_result.ark'))
+    small = replace(RESULT_WORD, size=14, align='center', indent=0)
+    items = [(ark.box(s, 'first_bonus'), 'First Clear Bonus', RESULT_WORD, None),
+             (ark.box(s, 'TEXTURE0006'), 'Level Up!', RESULT_WORD, None),
+             (ark.box(s, 'TEXTURE0000'), 'You received:', RESULT_WORD, None),
+             (ark.box(s, 'TEXTURE0014'), 'Credits', replace(RESULT_WORD, align='center'), None)]
+    for name, text in (('title_shoot', 'Shoot'), ('title_grapple', 'Melee'), ('title_mobility', 'Mobil.'),
+                       ('title_defense', 'Def.'), ('title_concentrate', 'Focus'), ('title_soul', 'Soul')):
+        items.append((ark.box(s, name), text, small, None))
     return edits(*items)
 
 
@@ -143,10 +160,50 @@ def camp_select():
     return edits(*items)
 
 
+def _paste(img, text, st, x, y):
+    s = render(text, st)
+    layer = Image.new('RGBA', img.size)
+    layer.paste(s, (x if x is not None else (img.width - s.width) // 2 if img.width <= 960 else
+                    (960 - s.width) // 2, y))
+    img.alpha_composite(layer)
+    return s
+
+
+def boot_notice():
+    """boot00.gxt (2048x1024 RGB, picture in the top-left 960x544): the anti-piracy notice panel."""
+    def edit(img):
+        box = (200, 78, 762, 448)
+        img.paste((239, 239, 239, 255), box)
+        title = Style(font='segoeuib.ttf', size=32, fill=(207, 72, 41))
+        body = Style(font='segoeui.ttf', size=23, fill=(95, 93, 95), align='left', spacing=4)
+        _paste(img, 'Notice', title, None, 90)
+        _paste(img, 'Distributing game software over the internet\n'
+                    'without the permission of the rights holder,\n'
+                    'or downloading it while knowing that it is an\n'
+                    'illegal distribution, is strictly prohibited by law.', body, 216, 148)
+        _paste(img, 'Thank you for your understanding\nand cooperation.', body, 216, 306)
+        return [box]
+    return edit
+
+
+def boot_autosave():
+    """boot06.gxt (960x544 RGB): the auto-load / auto-save notice."""
+    def edit(img):
+        box = (60, 150, 900, 400)
+        img.paste((0, 0, 0, 255), box)
+        st = Style(font='arialbd.ttf', size=27, fill=(255, 255, 255), spacing=8)
+        _paste(img, 'This game supports auto-load and auto-save.', st, None, 222)
+        _paste(img, 'Do not turn off the power while auto-saving.', st, None, 292)
+        return [box]
+    return edit
+
+
 EDITS = {
+    'data/menu/title/ja/boot00.gxt': boot_notice,
+    'data/menu/title/ja/boot06.gxt': boot_autosave,
     'data/ui/topmenu/topmenu.gxt': topmenu,
-    'data/dialog/dialog.gxt': lambda: dialog('data/dialog/dialog.ark'),
-    'data/dialog/dialog_result.gxt': lambda: dialog('data/dialog/dialog_result.ark'),
+    'data/dialog/dialog.gxt': dialog,
+    'data/dialog/dialog_result.gxt': dialog_result,
     'data/ui/camp_select/camp_select.gxt': camp_select,
 }
 
