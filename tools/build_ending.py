@@ -23,6 +23,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from dataclasses import replace  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 from imagetext import Style, render  # noqa: E402
 
@@ -36,6 +37,8 @@ COL_PAD = 9         # space on each side of the column split
 SIZE = 0.80         # font size / line pitch
 SMALL = 0.72        # @small parts
 FONT = 'segoeuib.ttf'
+SYMBOL_FONT = 'seguisym.ttf'   # for SYMBOLS
+SYMBOLS = set(chr(0x2606) + chr(0x2605) + chr(0x266a))   # white/black star, note
 
 
 def path(name):
@@ -93,7 +96,26 @@ def _part(text, size):
     text = text[1:] if small else text
     if not text.strip():
         return None
-    im = render(text, _style(round(size * SMALL) if small else size), pad=4, crop=False)
+    st = _style(round(size * SMALL) if small else size)
+    if any(c in SYMBOLS for c in text):     # segoeuib lacks them: render runs with the symbol font, side by side
+        runs, cur = [], ''
+        for c in text:
+            if c in SYMBOLS:
+                runs += [(cur, st), (c, replace(st, font=SYMBOL_FONT))]
+                cur = ''
+            else:
+                cur += c
+        runs.append((cur, st))
+        ims = [render(t, s, pad=4, crop=False) for t, s in runs if t]
+        ims = [i.crop((i.getbbox()[0], 0, i.getbbox()[2], i.height)) if i.getbbox() else i for i in ims]
+        sp = round(size * 0.25)
+        im = Image.new('RGBA', (sum(i.width for i in ims) + sp * (len(ims) - 1), max(i.height for i in ims)))
+        x = 0
+        for i in ims:
+            im.alpha_composite(i, (x, (im.height - i.height) // 2))
+            x += i.width + sp
+        return im
+    im = render(text, st, pad=4, crop=False)
     bb = im.getbbox()
     return im.crop((bb[0], 0, bb[2], im.height))      # full line height: same baseline for every line
 
@@ -102,6 +124,8 @@ def draw_band(img, band, entry):
     y0, y1, x0, x1, gap = band
     if entry == '=':
         return None
+    if isinstance(entry, dict):         # {"rows": n, "text": ...}: only the top n rows (a logo below stays)
+        y1, entry = y0 + entry['rows'], entry['text']
     box = (max(0, x0 - 2), max(0, y0 - 1), min(img.width, x1 + 2), min(img.height, y1 + 1))
     img.paste((0, 0, 0, 0), box)
     if not entry:
