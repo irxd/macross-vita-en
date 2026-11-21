@@ -2,8 +2,8 @@
 
 Status: **Phase 4/5, translation and images** (2026-11-21). The full pipeline works: `tools/build_patch.py` writes
 patched update archives that boot in Vita3K with English text and smaller Latin glyphs. All game text is translated (2,068 strings; common, menu, item,
-result, system, mission, skill, story...). Top menu, dialog and side-select textures are English. Eboot strings and the release
-pipeline (xdelta, web patcher, README) are done; v0.1.0 builds. Next: other textures (Phase 5), on-device review.
+result, system, mission, skill, story...). Menu, hangar, shop, options, result, HUD and operator textures are English. Eboot strings and the release
+pipeline (xdelta, web patcher, README) are done; v0.1.0 builds. Next: on-device review, staff roll.
 
 ## Goal
 
@@ -125,12 +125,16 @@ Facts from research:
 
 ### Phase 5: Images
 - [x] Textures are GXT (`tools/gxt.py`, `tools/dxt.py` from Battride); PNG dump in `extracted/png` (local)
-- [ ] Layouts are `.ark` (sprite rectangles): reverse them, then `tools/build_images.py`
-- [ ] Textures with Japanese: topmenu, dialog (確認/決定/キャンセル... buttons), dialog_result, camp_select,
-      hangar_00/01/02, hangar_graph(_00) (stat labels), list_select, initial_setting_making, mission_mission(_01),
-      option_menu_00, option_keyconfig_00, result_making, result_result(_01), shop_shop_00, texture_common_window,
-      data/event2d ope_* (operator screens), hud_00, title_copyrights
-- [ ] Some textures use GXT type 0xa0000000 (not decoded yet, e.g. hud/ope_antimissile)
+- [x] Layouts are `.ark` (`tools/ark.py`; sprite entries are 0x40 or 0x30 bytes, size stored in TXOS)
+- [x] English textures (`tools/build_images.py`, `tools/images_ui.py`): topmenu, dialog, dialog_result,
+      camp_select, hangar_00, hangar_graph(_00), list_select (both copies), mission, initial_setting/making,
+      result/making, result_01, option_menu_00, option_keyconfig_00, shop_00, common_window, event2d ope_demo,
+      ope_top, ope_w207, hud_00, title_copyrights. Checked in Vita3K: title, mission, hangar, shop, options, key
+      config, HUD, pause; result screens, pilot-setup CONFIRM and operator banners only in preview
+- [x] GXT type 0xA0000000 = non-power-of-two swizzle (Morton order padded to pow2); re-encoding keeps lower mips
+- [ ] Still Japanese: ending staff roll (`data/ending/ending_staff*`, `ending_cast*`); `result/result.gxt` and
+      `event2d/ope29.gxt` (no ARK uses them, probably unused); ope_w207 lower mips
+- [ ] Skipped as unused: `data/menu/title/ja/*` (SAO leftovers), dummy_text_001, top_menu_dummy, mission_title
 - [x] Movies: none (empty `movie/`)
 
 ### Phase 5b: Text in the eboot

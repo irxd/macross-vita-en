@@ -7,9 +7,8 @@ There is no official English release of this game, so everything is a new transl
 established English romanization of the *Macross Delta* anime (Hayate Immelmann, Freyja Wion, Walküre, Delta
 Flight, Aerial Knights, VF-31 Siegfried, ...).
 
-> **Status: v0.1.0, first test release.** The game text is fully translated. Images with Japanese text (menu
-> headers, HUD, operator screens) are in progress, so some of them are still Japanese. Some lines may overflow
-> their box.
+> **Status: v0.1.0, first test release.** The game text and the menu, HUD and operator-screen images are
+> translated. The staff roll is still Japanese, and some lines may overflow their box.
 >
 > **The patch requires update 1.02.** Patch it in your browser with the
 > [web patcher](https://irxd.github.io/macross-vita-en/) or download the patch files from the
@@ -22,8 +21,9 @@ Flight, Aerial Knights, VF-31 Siegfried, ...).
   and system messages.
 - **Font:** the game's own font, with smaller Latin letters so English fits.
 - **Game program (optional, needs FAGDec):** the in-mission pause menu, mission terrain names and set-bonus levels.
-- **In progress:** images with Japanese text: some menu headers and buttons are already English, others
-  (hangar stat labels, result screen, HUD, operator screens) are still Japanese.
+- **Images:** top menu, dialogs, side select, hangar (stats, skills, weapons, set bonuses), mission list, shop,
+  options and button config, results, HUD wingman orders, operator banners and the title copyrights.
+- **Not yet:** the staff roll images (Japanese names).
 - **Not translated:** voices (Japanese audio; battle voices have no subtitles in the original game either) and
   the game's name on the home screen (optional fix below).
 
@@ -114,7 +114,7 @@ restart the Vita.
 
 - First test release: not yet checked on a real PS Vita. Some lines may overflow their text box; please report
   them with a screenshot.
-- Many images with Japanese text are not translated yet.
+- The staff roll is still Japanese.
 - Without the FAGDec `eboot.bin.elf`, the pause menu and a few labels stay Japanese.
 - Made for a real PS Vita. It was developed with the Vita3K emulator, but emulators are not a supported target.
 
