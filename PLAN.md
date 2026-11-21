@@ -118,6 +118,11 @@ Facts from research:
 - [x] common (names, aircraft, packs, weapons, songs), menu, menu_vita, item (bios), result, system, system_vita
 - [ ] mission, skill, story, battle(_vita), mission_vita, caption, worldmap, create_chara, log, sq (in progress)
 - [ ] Review pass on device
+- [ ] Stretch goal, voice subtitles: mission/battle dialogue is voice-only (gop_text_caption maps ~7,500 voice ids
+      `CV_<who>_BTL_<n>` to a single space; the Japanese game shows no subtitles). Lua `EQVoice("FRI_ARA", {40010})`
+      calls map to `CV_DE_ARA_BTL_40010`, but only 310 calls match caption ids and ~50 have a transcript in their
+      comment (`extracted/voice_lines.json`, local). Full subtitles would need the voice clips
+      (`stream/bgm_voice_ja.cpk`, CRI) transcribed. First test whether a filled caption is shown at all.
 
 ### Phase 5: Images
 - [x] Textures are GXT (`tools/gxt.py`, `tools/dxt.py` from Battride); PNG dump in `extracted/png` (local)
