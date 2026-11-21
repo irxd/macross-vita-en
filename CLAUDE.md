@@ -61,13 +61,30 @@ overrides by path (**build from 1.02**). `tools/apk.py` reads the TOC and the PA
 referenced by index). Mission scripts are plain Lua. Font is big-endian BFNT with proportional ASCII. No movies.
 DLC are unlock keys only.
 
+## Build and test
+
+```
+python -P -X utf8 tools/build_text.py dump      # source strings -> extracted/text_dump.json (local)
+python -P -X utf8 tools/build_text.py stats     # translated/missing per table, LINES = box overflow
+python -P -X utf8 tools/build_images.py --preview <dir>     # texture edits as PNG
+python -P -X utf8 tools/build_patch.py          # -> build/rePatch/PCSG00947/patch/data/{pack.idx,data.apk,data_rom.apk}
+python -P scripts/vita3k_install.py             # copy the build into Vita3K (--base --dlc first time, --original undo)
+powershell -ExecutionPolicy Bypass -File scripts\vita3k_drive.ps1 -Exe C:\Users\krism\Downloads\Vita\vita3k\Vita3K.exe -Out <prefix> -Steps "w58 k:C w8 ..."
+```
+
+Pipeline: `apkbuild.write_update()` appends changed files to the update's data_rom.apk (adding missing paths to
+its tree), rebuilds/adds every data.apk bundle that holds a changed file, and regenerates pack.idx. Text:
+`build_text.py` (GENESTRT strings by sha1, word wrap to the Japanese box width with the patched font). Font:
+`font.py` (Latin glyphs at 80%). Images: `build_images.py` + `images_ui.py` (ARK sprite boxes via `ark.py`,
+`imagetext.py` rendering, touched DXT blocks re-encoded).
+
 ## Translation
 
 - No official English release of this game exists (Macross games stayed Japan-only for years because of overseas
   licensing). Every line is a new translation, done by Claude. The user tests on hardware and reports overflow.
-- Names follow the anime's established English romanization (see the glossary in PLAN.md): Hayate Immelmann,
+- Names follow the anime's established English romanization (see text/GLOSSARY.md, which also has the format rules): Hayate Immelmann,
   Freyja Wion, Mirage Farina Jenius, Walküre, Delta Flight, Chaos, Windermere, Aerial Knights, VF-31 Siegfried,
-  Sv-262 Draken III, and so on. Keep the glossary in PLAN.md up to date when a name is decided.
+  Sv-262 Draken III, and so on. Keep text/GLOSSARY.md up to date when a name is decided.
 - The red-shoulders blog's 2016 player guide (screenshot translations of the menus, missions, shop, aircraft) is
   a reference for terms, not a source of text.
 
