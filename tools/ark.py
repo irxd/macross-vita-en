@@ -26,7 +26,7 @@ def sprites(data):
     n, esz, hdr, _ = struct.unpack_from('<4I', tx)
     out = {}
     for i in range(n):
-        e = struct.unpack_from('<16I', tx, hdr + i * esz)
+        e = struct.unpack_from('<%dI' % (esz // 4), tx, hdr + i * esz)     # entries are 0x40 or 0x30 bytes
         out[cf.strings[e[11]]] = (e[2], e[3], e[4], e[5], e[6])
     return out
 
