@@ -17,6 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import apk  # noqa: E402
 import apkbuild  # noqa: E402
+import build_images  # noqa: E402
 import font  # noqa: E402
 from build_text import TEXT_PREFIX, table_name, translate_gop  # noqa: E402
 
@@ -41,17 +42,29 @@ def main(argv):
     for e in base.files:
         if e.path.startswith(TEXT_PREFIX):
             src = (upd, upd_files[e.path]) if e.path in upd_files else (base, e)
-            toc[e.path] = tr(e.path, src[0].read(src[1]))
+            toc[e.path] = tr(e.path, src[0].read(src[1]), True)
 
-    # bundles
-    resident = upd.read_subpack('resident')
-    bundles = {'resident': {e.path: tr(e.path, resident.read(e), True)
-                            for e in resident.files if e.path.startswith(TEXT_PREFIX)}}
-    bundles['resident'].update(font.patched_files())     # smaller Latin glyphs
-    base_bundles = {}
-    for name in ('systext', 'battle_text_gop'):
+    # bundles: every bundle holding a changed file is rebuilt (the update's) or added (base-only ones)
+    images = build_images.build()
+    for path, data in images.items():
+        toc[path] = data
+    changed = dict(toc)
+    changed.update(font.patched_files())        # smaller Latin glyphs (only in `resident`)
+    upd_bundles = {n for n, pack, _, _ in upd.subpacks if upd.pack_file(pack).name == 'data.apk'}
+    bundles, base_bundles = {}, {}
+    for name in sorted(upd_bundles):
+        sp = upd.read_subpack(name)
+        repl = {e.path: changed[e.path] for e in sp.files if e.path in changed}
+        if repl:
+            bundles[name] = repl
+    for name, pack, _, _ in base.subpacks:
+        if name in upd_bundles or base.pack_file(pack).name != 'data.apk':
+            continue
         sp = base.read_subpack(name)
-        base_bundles[name] = (sp, {e.path: tr(e.path, sp.read(e)) for e in sp.files if e.path.startswith(TEXT_PREFIX)})
+        repl = {e.path: changed[e.path] for e in sp.files if e.path in changed}
+        if repl:
+            base_bundles[name] = (sp, repl)
+    print('bundles:', ', '.join(sorted(bundles)), '| added from the base game:', ', '.join(sorted(base_bundles)))
 
     for p in apkbuild.write_update(UPDATE, OUT, toc, bundles, base_bundles):
         print('wrote', p.relative_to(ROOT))
