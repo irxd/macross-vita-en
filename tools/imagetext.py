@@ -153,7 +153,9 @@ def encode_blocks(img, t, raw, boxes):
                 done.add((bx, by))
                 blk = [px[bx * 4 + i % 4, by * 4 + i // 4] for i in range(16)]
                 lin[(by * bw + bx) * unit:(by * bw + bx + 1) * unit] = enc(blk)
-    return gxt.swizzle(lin, bw, bh, unit, len(raw))
+    out = gxt.swizzle(lin, bw, bh, unit, len(raw))
+    top = gxt._p2(bw) * gxt._p2(bh) * unit           # keep the mip levels after the top level unchanged
+    return out[:top] + bytes(raw[top:])
 
 
 def patch_gxt(data, edit):
