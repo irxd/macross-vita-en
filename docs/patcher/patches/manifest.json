@@ -41,8 +41,8 @@
    },
    "target": {
     "path": "rePatch/PCSG00947/patch/data/data_rom.apk",
-    "size": 90825584,
-    "sha1": "06d8b804ad2e5986ed1ab5847fe52e81c6a2c76d"
+    "size": 90876784,
+    "sha1": "57518c7414f08916854d1a805507cd443bb66ab5"
    }
   },
   {
@@ -55,8 +55,8 @@
    },
    "target": {
     "path": "rePatch/PCSG00947/patch/data/pack.idx",
-    "size": 117184,
-    "sha1": "ee087a85568d06341f2318033ebe4a4452f185bc"
+    "size": 117392,
+    "sha1": "ca82f4c90f028dea0a3c944ed54efee50b6d7b4a"
    }
   }
  ]
