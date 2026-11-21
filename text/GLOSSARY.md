@@ -88,7 +88,7 @@ JSON.
 | 地形属性 (宇宙・空中・地上) | terrain (space / air / ground) |
 | 陣営 | side |
 | 決戦仕様 | Final Battle Spec |
-| 〜機 (e.g. ハヤテ機) | "Hayate Custom" in full names; short names "VF-31J Hayate" |
+| 〜機 (e.g. ハヤテ機) | "(Hayate)" in full names: "VF-31J Siegfried (Hayate)"; short names "VF-31J Hayate" |
 | 30周年記念カラー / (30ｔｈ) | 30th Anniversary Colors / (30th) |
 | 〜カラー | "… Colors" |
 
@@ -169,3 +169,27 @@ JSON.
 | 私の歌を聴けぇ！！ / 俺の歌を聴けぇ！！ | Listen to My Song! / Listen to My Song!! (Basara) |
 
 Other music titles: romanize, keep any English words as they are.
+
+### Battle and story terms (from the mission/skill/story pass)
+
+| Japanese | English |
+|---|---|
+| ヨロケ / ダウン (耐久力) | stagger / knockdown (resistance) |
+| 主兵装 / 副兵装1・2 / 特殊兵装 / 格闘兵装 / 歌兵装 | main weapon / sub weapon 1, 2 / special weapon / melee weapon / song weapon (short: Main Wpn, Sub Wpn 1, Special Wpn, Melee Wpn) |
+| 旋回 / レーダー | Turning / Radar |
+| ブーストゲージの上昇 / SPゲージ | boost gauge buildup / SP gauge |
+| 獲得チューンポイント / 経験値 | Tune Points (TP) / EXP |
+| 得意技 / キャラ特性 / 魂 | Signature Move / Traits / Soul |
+| 楽曲 | Song |
+| アンノウン / 所属不明機 | the Unknown / unidentified craft |
+| 制風域・制風圏 | wind domain ("our skies" in titles) |
+| レディＭ / 宰相 / 聖騎士長 / 白騎士 / 死神 | Lady M / Prime Minister / Holy Knight Commander / White Knight / the Reaper |
+| シグル＝バレンス / アルブヘイム | Sigur Valens / Alfheim |
+| リスタニア / エーベル / アンセムⅢ / イオニデス | Ristania / Ebel / Anthem III / Ionides |
+| バジュラ戦役 / 銀河の妖精 / 超時空シンデレラ | Vajra War / Galactic Fairy / Super Dimension Cinderella |
+| アイランド船 / 移民船 / 暗礁宙域 | Island ship / colony ship / asteroid field |
+| ワクチンライブ / 戦術ライブ / 戦術音楽ユニット | vaccine live / tactical live / tactical sound unit |
+| ヴァール兵 / ヴァール化した兵士 | Var soldiers / Var-afflicted soldiers |
+| Mission titles 「漢字 カタカナ」 (防衛 リスタニア) | "Word: Name" (Defense: Ristania) |
+
+Name style in aircraft names: "VF-31J Siegfried (Hayate)" (full), "VF-31J Hayate" (short).

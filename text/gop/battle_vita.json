@@ -1,0 +1,6 @@
+{
+ "800ebc0ea5": "Hold #i{L1} and press #i{RL} or #i{RD} for your #C{255,255,0}Signature Move#C{}!",
+ "a6d8edb604": "Touch #i{R3} at the bottom right to #C{255,255,0}lock on to an ally#C{}!\n#C{255,255,0}Switch target#C{}: right stick\n#C{255,255,0}Cancel#C{}: press #i{R1}",
+ "bc527c103d": "With an ally locked on via #i{R3}, press #i{RR} for #C{255,255,0}Energy Share#C{}!\nThis restores your ally's SP!",
+ "31cd530556": "Lock on to a downed ally with #i{R3}, get close and press #i{RU} for #C{255,255,0}Revive Soul#C{}!\nThis revives your ally!"
+}
