@@ -17,6 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import apk  # noqa: E402
 import apkbuild  # noqa: E402
+import build_ending  # noqa: E402
 import build_images  # noqa: E402
 import font  # noqa: E402
 from build_text import TEXT_PREFIX, table_name, translate_gop  # noqa: E402
@@ -46,6 +47,7 @@ def main(argv):
 
     # bundles: every bundle holding a changed file is rebuilt (the update's) or added (base-only ones)
     images = build_images.build()
+    images.update(build_ending.build())         # ending credits (text/ending.json)
     for path, data in images.items():
         toc[path] = data
     changed = dict(toc)
