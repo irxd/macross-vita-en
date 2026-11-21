@@ -139,6 +139,8 @@ def place(img, region, text, st, valign=None):
 
 def encode_blocks(img, t, raw, boxes):
     """Re-encode the 4x4 blocks covering boxes; returns new raw (swizzled) texture data."""
+    if gxt.fmt_name(t) not in ('UBC1', 'UBC3'):
+        return write_pixels(img, t, raw, boxes)
     from dxt import encode_dxt5_block, encode_dxt1_block
     bw, bh, unit, _ = gxt.layout(t)
     lin = bytearray(gxt.unswizzle(raw, bw, bh, unit))
@@ -156,6 +158,37 @@ def encode_blocks(img, t, raw, boxes):
     out = gxt.swizzle(lin, bw, bh, unit, len(raw))
     top = gxt._p2(bw) * gxt._p2(bh) * unit           # keep the mip levels after the top level unchanged
     return out[:top] + bytes(raw[top:])
+
+
+def write_pixels(img, t, raw, boxes):
+    """Uncompressed formats (U8U8U8, U8U8U8U8): write back only the pixels in boxes."""
+    f = gxt.fmt_name(t)
+    unit = {'U8U8U8': 3, 'U8U8U8U8': 4}[f]
+    bgr = (t['fmt'] & 0xF000) == 0x1000
+    typ = t['type'] & 0xFF000000
+    w, h = t['w'], t['h']
+    out = bytearray(raw)
+    px = img.load()
+    if typ in (0, 0xA0000000):
+        pw, ph = gxt._p2(w), gxt._p2(h)
+        m = min(pw, ph)
+
+        def pos(x, y):
+            tile, lx, ly = (x // m, x % m, y) if pw >= ph else (y // m, x, y % m)
+            return tile * m * m + gxt._morton(lx, ly)
+    else:
+        stride = len(raw) // h // unit
+
+        def pos(x, y):
+            return y * stride + x
+    for x0, y0, x1, y1 in boxes:
+        for y in range(max(0, y0), min(h, y1)):
+            for x in range(max(0, x0), min(w, x1)):
+                r, g, b, a = px[x, y]
+                c = (b, g, r, a) if bgr else (r, g, b, a)
+                o = pos(x, y) * unit
+                out[o:o + unit] = bytes(c[:unit])
+    return bytes(out)
 
 
 def patch_gxt(data, edit):

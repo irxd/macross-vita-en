@@ -15,7 +15,7 @@ TYPES = {0x00000000: 'swizzled', 0x40000000: 'cube', 0x60000000: 'linear', 0x800
          0x0C000000: 'linear_strided'}
 # base formats (SceGxmTextureBaseFormat, top byte(s) of the format word)
 FMT = {0x85000000: 'UBC1', 0x86000000: 'UBC2', 0x87000000: 'UBC3', 0x0C000000: 'U8U8U8U8',
-       0x94000000: 'P8', 0x95000000: 'P4', 0x00000000: 'U8', 0x05000000: 'U4U4U4U4',
+       0x94000000: 'P8', 0x95000000: 'P4', 0x98000000: 'U8U8U8', 0x00000000: 'U8', 0x05000000: 'U4U4U4U4',
        0x04000000: 'U5U6U5', 0x10000000: 'U5U5U5U1', 0x8B000000: 'PVRTII2', 0x80000000: 'PVRT2BPP',
        0x81000000: 'PVRT4BPP', 0x82000000: 'PVRTII2BPP', 0x83000000: 'PVRTII4BPP'}
 
@@ -38,11 +38,15 @@ def fmt_name(t):
     return FMT.get(t['fmt'] & 0xFF000000, hex(t['fmt']))
 
 
+_SPREAD = [sum(((v >> i) & 1) << (2 * i) for i in range(8)) for v in range(256)]
+
+
+def _spread(v):
+    return _SPREAD[v & 255] | _SPREAD[(v >> 8) & 255] << 16
+
+
 def _morton(x, y):
-    r = 0
-    for i in range(16):
-        r |= ((y >> i) & 1) << (2 * i) | ((x >> i) & 1) << (2 * i + 1)
-    return r
+    return _spread(y) | _spread(x) << 1
 
 
 def swizzle_index_table(bw, bh):
@@ -96,7 +100,7 @@ def layout(t):
     f = fmt_name(t)
     if f in ('UBC1', 'UBC2', 'UBC3'):
         return (t['w'] + 3) // 4, (t['h'] + 3) // 4, 8 if f == 'UBC1' else 16, 4
-    bpp = {'U8U8U8U8': 4, 'P8': 1, 'U8': 1, 'U4U4U4U4': 2, 'U5U6U5': 2, 'U5U5U5U1': 2}[f]
+    bpp = {'U8U8U8U8': 4, 'U8U8U8': 3, 'P8': 1, 'U8': 1, 'U4U4U4U4': 2, 'U5U6U5': 2, 'U5U5U5U1': 2}[f]
     return t['w'], t['h'], bpp, 1
 
 
@@ -150,6 +154,12 @@ def decode(data, t, g=None):
             b, gch, r, a = img.split()
             img = Image.merge('RGBA', (r, gch, b, a))
         return img
+    if f == 'U8U8U8':
+        img = Image.frombytes('RGB', (w, h), lin)
+        if (t['fmt'] & 0xF000) == 0x1000:
+            b, gch, r = img.split()
+            img = Image.merge('RGB', (r, gch, b))
+        return img.convert('RGBA')
     if f == 'P8':
         pal = palette(data, g, t)
         sw = (t['fmt'] & 0xF000) == 0x1000
