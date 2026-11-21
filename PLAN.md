@@ -1,8 +1,8 @@
 # Plan: Macross Delta Scramble English patch
 
 Status: **Phase 4/5, translation and images** (2026-11-21). The full pipeline works: `tools/build_patch.py` writes
-patched update archives that boot in Vita3K with English text and smaller Latin glyphs. UI text (common, menu, item,
-result, system) is translated; mission, skill and story tables are in progress. Next: textures with Japanese text
+patched update archives that boot in Vita3K with English text and smaller Latin glyphs. All game text is translated (2,068 strings; common, menu, item,
+result, system, mission, skill, story...). Top menu, dialog and side-select textures are English. Next: other textures
 (Phase 5), eboot strings (5b), on-device review.
 
 ## Goal
@@ -116,7 +116,7 @@ Facts from research:
 ### Phase 4: Translation (`text/gop/*.json`, sha1 keys; guide and glossary in `text/GLOSSARY.md`)
 - [x] Glossary: factions, terms, all characters, mecha, songs
 - [x] common (names, aircraft, packs, weapons, songs), menu, menu_vita, item (bios), result, system, system_vita
-- [ ] mission, skill, story, battle(_vita), mission_vita, caption, worldmap, create_chara, log, sq (in progress)
+- [x] mission (names, objectives, briefings), skill, story, battle_vita, caption, worldmap, create_chara: 2,068 strings in total; the rest are test strings and the unused SAO tables
 - [ ] Review pass on device
 - [ ] Stretch goal, voice subtitles: mission/battle dialogue is voice-only (gop_text_caption maps ~7,500 voice ids
       `CV_<who>_BTL_<n>` to a single space; the Japanese game shows no subtitles). Lua `EQVoice("FRI_ARA", {40010})`
