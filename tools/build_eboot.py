@@ -1,0 +1,94 @@
+"""English for the few strings built into the eboot (pause menu, mission terrain, set-bonus levels).
+
+Usage: python -P tools/build_eboot.py [--elf dump/eboot/patch/PCSG00947/eboot.bin.elf] [--auth .../self_auth.bin]
+                                      [--out build/rePatch/PCSG00947]
+
+Most on-screen text is in the GOP string tables, but a few strings are NUL-terminated UTF-8 in the eboot's read-only
+data (the code is ARM, and loads their addresses with movw/movt pairs):
+- the in-mission pause menu help lines ('#i{RD} #i{STA} ゲームに戻る', '#i{RR} ミッション終了')
+- the mission terrain names (宇宙 / 空中 / 地上 and their combinations), copied into the mission info by index
+- the set-bonus level suffixes (－ 小 中 大), printed after the effect name with '%s %s'
+- '未設定' (weapon name fallback when a slot has no weapon)
+The rest of the Japanese in the eboot is debug/assert messages and CSV column headers, which aren't shown.
+
+text/eboot.json maps the first 10 hex digits of sha1(Japanese UTF-8) to English, like the string tables. Every
+NUL-terminated string in the first (code + rodata) segment whose hash is in the table is overwritten in place: the
+English must fit in the original bytes plus the NUL padding up to the next 4-byte boundary, the rest is filled with
+NULs. Pointers don't move, so nothing else changes.
+
+Input is the update 1.02 ELF from FAGDec (eboot.bin.elf); the output eboot.bin is a fake-signed SELF (tools/fself.py)
+that rePatch loads from ux0:rePatch/PCSG00947/eboot.bin.
+"""
+import argparse
+import hashlib
+import json
+import struct
+import sys
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from fself import authid_from_self_auth, make_fself  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+FAG = ROOT / 'dump/eboot/patch/PCSG00947'
+TABLE = ROOT / 'text/eboot.json'
+
+
+def seg0(elf):
+    e_phoff, = struct.unpack_from('<I', elf, 28)
+    _, off, _, _, filesz, *_ = struct.unpack_from('<8I', elf, e_phoff)
+    return off, off + filesz
+
+
+def patch(elf: bytes, table: dict) -> tuple[bytes, Counter]:
+    out = bytearray(elf)
+    lo, hi = seg0(elf)
+    used, i = Counter(), lo
+    while i < hi:
+        j = elf.find(b'\0', i, hi)
+        if j < 0:
+            break
+        s = elf[i:j]
+        if s and elf[i - 1] == 0:
+            k = hashlib.sha1(s).hexdigest()[:10]
+            if k in table:
+                try:
+                    s.decode('utf8')
+                except UnicodeDecodeError:
+                    pass
+                else:
+                    end = j + 1
+                    while end < hi and elf[end] == 0 and end % 4:
+                        end += 1
+                    en = table[k].encode('utf8')
+                    if len(en) > end - i - 1:
+                        raise ValueError(f'{k}: "{table[k]}" is {len(en)} bytes, only {end - i - 1} fit')
+                    out[i:end] = en + bytes(end - i - len(en))
+                    used[k] += 1
+        i = j + 1
+    return bytes(out), used
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--elf', type=Path, default=FAG / 'eboot.bin.elf')
+    ap.add_argument('--auth', type=Path, default=None, help='default: self_auth.bin next to the ELF')
+    ap.add_argument('--out', type=Path, default=ROOT / 'build/rePatch/PCSG00947')
+    a = ap.parse_args()
+    auth = a.auth or a.elf.with_name('self_auth.bin')
+    table = json.loads(TABLE.read_text(encoding='utf8'))
+    elf, used = patch(a.elf.read_bytes(), table)
+    unused = set(table) - set(used)
+    if unused:
+        print(f'warning: {len(unused)} entries not found in the ELF: {sorted(unused)[:5]}')
+    multi = {k: n for k, n in used.items() if n > 1}
+    if multi:       # short strings could also match stray bytes in code: every entry is expected once
+        print(f'warning: entries replaced more than once: {multi}')
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / 'eboot.bin').write_bytes(make_fself(elf, authid=authid_from_self_auth(auth), compress=False))
+    print(f'eboot.bin: {sum(used.values())} strings replaced ({len(used)} of {len(table)} entries)')
+
+
+if __name__ == '__main__':
+    main()
