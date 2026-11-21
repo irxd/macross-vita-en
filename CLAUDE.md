@@ -68,6 +68,8 @@ python -P -X utf8 tools/build_text.py dump      # source strings -> extracted/te
 python -P -X utf8 tools/build_text.py stats     # translated/missing per table, LINES = box overflow
 python -P -X utf8 tools/build_images.py --preview <dir>     # texture edits as PNG
 python -P -X utf8 tools/build_patch.py          # -> build/rePatch/PCSG00947/patch/data/{pack.idx,data.apk,data_rom.apk}
+python -P -X utf8 tools/build_eboot.py          # text/eboot.json -> build/rePatch/PCSG00947/eboot.bin (fself)
+python -P -X utf8 scripts/make_release.py 0.1.0  # all builds + xdelta patches -> release/, docs/patcher/patches/
 python -P scripts/vita3k_install.py             # copy the build into Vita3K (--base --dlc first time, --original undo)
 powershell -ExecutionPolicy Bypass -File scripts\vita3k_drive.ps1 -Exe C:\Users\krism\Downloads\Vita\vita3k\Vita3K.exe -Out <prefix> -Steps "w58 k:C w8 ..."
 ```
@@ -76,7 +78,9 @@ Pipeline: `apkbuild.write_update()` appends changed files to the update's data_r
 its tree), rebuilds/adds every data.apk bundle that holds a changed file, and regenerates pack.idx. Text:
 `build_text.py` (GENESTRT strings by sha1, word wrap to the Japanese box width with the patched font). Font:
 `font.py` (Latin glyphs at 80%). Images: `build_images.py` + `images_ui.py` (ARK sprite boxes via `ark.py`,
-`imagetext.py` rendering, touched DXT blocks re-encoded).
+`imagetext.py` rendering, touched DXT blocks re-encoded). Eboot: `build_eboot.py` replaces rodata strings in
+place in `dump/eboot/patch/PCSG00947/eboot.bin.elf` (not `eboot/` as in Battride) and wraps it with `fself.py`.
+`release/*-rePatch-LOCAL-ONLY.zip` holds game data: never publish it.
 
 ## Translation
 

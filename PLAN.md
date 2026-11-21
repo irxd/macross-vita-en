@@ -2,8 +2,8 @@
 
 Status: **Phase 4/5, translation and images** (2026-11-21). The full pipeline works: `tools/build_patch.py` writes
 patched update archives that boot in Vita3K with English text and smaller Latin glyphs. All game text is translated (2,068 strings; common, menu, item,
-result, system, mission, skill, story...). Top menu, dialog and side-select textures are English. Next: other textures
-(Phase 5), eboot strings (5b), on-device review.
+result, system, mission, skill, story...). Top menu, dialog and side-select textures are English. Eboot strings and the release
+pipeline (xdelta, web patcher, README) are done; v0.1.0 builds. Next: other textures (Phase 5), on-device review.
 
 ## Goal
 
@@ -100,8 +100,7 @@ Facts from research:
 - [x] Dump for translating: `python -P -X utf8 tools/build_text.py dump` -> `extracted/text_dump.json` (local)
 - [x] Tables `mail`, `talk`, `talk_main`, `multi`, `adv*` are unused SAO: Lost Song leftovers (skipped)
 - [x] Non-text GOPs only hold internal labels (debug mission names, SAO sword types)
-- [ ] Eboot rodata: debug messages and CSV headers, plus a few possible display strings
-      (`#i{RD} #i{STA} ゲームに戻る`, `#i{RR} ミッション終了`, `宇宙・空中` terrain names) -> Phase 5b
+- [x] Eboot rodata: mostly debug messages and CSV headers; 13 display strings translated (Phase 5b)
 - [ ] Event scenes (`data/event2d`, `.ark`): their text (operator screens) seems to be images
 
 ### Phase 3: Font and display
@@ -135,14 +134,22 @@ Facts from research:
 - [x] Movies: none (empty `movie/`)
 
 ### Phase 5b: Text in the eboot
-- [ ] In-place rodata replacement + fself (`build_eboot.py`, `fself.py` from Battride)
+- [x] In-place rodata replacement + fself (`tools/build_eboot.py`, `text/eboot.json`, ELF from
+      `dump/eboot/patch/PCSG00947/eboot.bin.elf`). Code loads string addresses with movw/movt pairs; each of the 13
+      strings has one reference: pause menu (Back to Game, Quit Mission), mission terrain names (Space, Air,
+      Ground and pairs), set-bonus levels 小/中/大 -> `+`/`++`/`+++` (3-byte slots), empty weapon slot (Not Set)
+- [x] Skipped: ~280 debug/assert messages, `<...>` CSV headers, CSV keywords 撤退/残存/フェードイン, fatal error
+- [ ] Check on device that the pause menu, terrain and set-bonus strings show where expected
 
 ### Phase 6: DLC
 - [x] DLC = unlock keys only (`keys_XX.dat`); content is in the game/update. No DLC pipeline needed.
 
 ### Phase 7: Release
-- [ ] `scripts/make_release.py`, `scripts/apply_patches.py`, web patcher (`docs/`), README with install steps
-- [ ] Optional English game name (`tools/rename_title.py`, `tools/build_sfo.py`)
+- [x] `scripts/make_release.py <ver>` (build, xdelta with round-trip check, zips, copy to `docs/patcher/patches/`),
+      `scripts/apply_patches.py`, web patcher (`docs/`, inputs: update 1.02 files + optional eboot), README
+- [x] English game name "Macross Delta Scramble" (`tools/rename_title.py`, `tools/build_sfo.py`)
+- [x] v0.1.0 builds: 4 patches, 5.1 MB; apply_patches output byte-identical to `build/`
+- [ ] Publish: `git add -f docs/patcher/patches`, GitHub repo + Pages (`irxd/macross-vita-en`), release zip
 - [ ] Screenshots from a real Vita, and a hardware test of the install steps
 
 ## Glossary (draft; anime romanization)
