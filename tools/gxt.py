@@ -9,7 +9,9 @@ import sys
 from pathlib import Path
 from PIL import Image
 
+# swizzled_arbitrary (non-power-of-two size): same Morton order, stored at the power-of-two padded size
 TYPES = {0x00000000: 'swizzled', 0x40000000: 'cube', 0x60000000: 'linear', 0x80000000: 'tiled',
+         0xA0000000: 'swizzled_arbitrary',
          0x0C000000: 'linear_strided'}
 # base formats (SceGxmTextureBaseFormat, top byte(s) of the format word)
 FMT = {0x85000000: 'UBC1', 0x86000000: 'UBC2', 0x87000000: 'UBC3', 0x0C000000: 'U8U8U8U8',
@@ -102,7 +104,7 @@ def linear_data(data, t):
     bw, bh, unit, _ = layout(t)
     raw = data[t['off']:t['off'] + t['size']]
     typ = TYPES.get(t['type'] & 0xFF000000 if t['type'] & 0xFF000000 else t['type'], t['type'])
-    if typ == 'swizzled':
+    if typ in ('swizzled', 'swizzled_arbitrary'):
         return unswizzle(raw, bw, bh, unit)
     if typ in ('linear', 'linear_strided'):
         # linear rows are padded to 8 pixels? keep simple: assume no padding unless size says so
