@@ -51,17 +51,76 @@ def test_english(s):
     return re.sub(r'[　-鿿＀-￯]+', rep, s)
 
 
+_ADV = None
+
+
+def advances():
+    """codepoint -> advance (px) in the patched main font (font.py scales the Latin glyphs)."""
+    global _ADV
+    if _ADV is None:
+        import font
+        _ADV = {code: v[6] for code, (_, v) in font.records(font.patched('multibyte_a')[0]).items()}
+    return _ADV
+
+
+CODE = re.compile(r'#C\{[^}]*\}|#i\{[^}]*\}|%\d*[sd]|%\d+%|%%')
+
+
+def text_width(s):
+    adv = advances()
+    w = 0
+    for m in re.split(f'({CODE.pattern})', s):
+        if not m:
+            continue
+        if m.startswith('#C{'):
+            continue
+        if m.startswith('#i{'):
+            w += 24
+        elif m.startswith('%') and m != '%%':
+            w += 60 if m.endswith('s') else 30
+        else:
+            w += sum(adv.get(ord(c), 24) for c in m)
+    return w
+
+
+def wrap(en, ja):
+    """Word-wrap each English line to the width of the Japanese box (its widest line). One-line Japanese strings
+    are labels and are left alone. Returns (text, too_many_lines)."""
+    ja_lines = ja.split('\n')
+    if len(ja_lines) < 2:
+        return en, False
+    box = max(text_width(l) for l in ja_lines)
+    out = []
+    for line in en.split('\n'):
+        if text_width(line) <= box:
+            out.append(line)
+            continue
+        cur = ''
+        for word in line.split(' '):
+            cand = f'{cur} {word}' if cur else word
+            if cur and text_width(cand) > box:
+                out.append(cur)
+                cur = word
+            else:
+                cur = cand
+        out.append(cur)
+    return '\n'.join(out), len(out) > len(ja_lines)
+
+
 def translate_gop(data, table, stats=None, test=False):
     cf = ChunkFile(data)
     tr = load_translations(table)
     used, missing = set(), 0
-    for i, s in enumerate(cf.strings):
+    end = cf.strings.index('TABLE') if 'TABLE' in cf.strings else len(cf.strings)   # metadata after it
+    for i, s in enumerate(cf.strings[:end]):
         if not is_japanese(s):
             continue
         k = key(s)
         if k in tr:
-            cf.strings[i] = tr[k]
+            cf.strings[i], over = wrap(tr[k], s)
             used.add(k)
+            if over and stats is not None:
+                stats.setdefault('_lines', []).append((table, k))
         elif test:
             cf.strings[i] = test_english(s)
         else:
@@ -78,6 +137,8 @@ def context_pairs(strings):
     """(id, japanese) pairs: each Japanese string with the TEXT_* id before it."""
     last = ''
     for s in strings:
+        if s == 'TABLE':      # table metadata follows (author, description): never shown
+            return
         if is_japanese(s):
             yield last, s
         elif s.startswith(('TEXT_', 'CV_')):
@@ -118,6 +179,7 @@ def main(argv):
         stats = {}
         for t, b in sorted(tables.items()):
             translate_gop(b, t, stats)
+        lines = stats.pop('_lines', [])
         tot_t = tot_m = 0
         for t, st in stats.items():
             tot_t += st['translated']
@@ -125,6 +187,8 @@ def main(argv):
             extra = f', {len(st["unused"])} unused' if st['unused'] else ''
             print(f'{t:16} {st["translated"]:5} translated {st["missing"]:5} missing{extra}')
         print(f'total: {tot_t} translated, {tot_m} missing')
+        for t, k in lines:
+            print(f'LINES {t} {k}: wrapped English has more lines than the Japanese')
     return 0
 
 

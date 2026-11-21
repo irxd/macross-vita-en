@@ -16,6 +16,7 @@
 !/scripts/*.sh
 !/scripts/*.py
 !/text/**/*.json
+!/text/*.md
 
 # Never track these, even inside allowed folders
 __pycache__/

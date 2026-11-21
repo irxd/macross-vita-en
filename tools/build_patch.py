@@ -7,6 +7,7 @@
 The text GOPs are written to every place the game can read them from:
 - the update's TOC (data_rom.apk): all 28 tables (the update only had 8; the rest are added to its tree)
 - the update's `resident` bundle (data.apk): all 28 tables (with the fonts)
+- fonts: smaller Latin glyphs (font.py) in the update's `resident` bundle
 - the base game's `systext` (gop_text_system) and `battle_text_gop` (gop_text_battle) bundles, which the update
   doesn't have: they are added to the update's data.apk
 """
@@ -16,6 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import apk  # noqa: E402
 import apkbuild  # noqa: E402
+import font  # noqa: E402
 from build_text import TEXT_PREFIX, table_name, translate_gop  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,6 +47,7 @@ def main(argv):
     resident = upd.read_subpack('resident')
     bundles = {'resident': {e.path: tr(e.path, resident.read(e), True)
                             for e in resident.files if e.path.startswith(TEXT_PREFIX)}}
+    bundles['resident'].update(font.patched_files())     # smaller Latin glyphs
     base_bundles = {}
     for name in ('systext', 'battle_text_gop'):
         sp = base.read_subpack(name)
