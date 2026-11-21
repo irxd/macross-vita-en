@@ -131,10 +131,14 @@ Facts from research:
       result/making, result_01, option_menu_00, option_keyconfig_00, shop_00, common_window, event2d ope_demo,
       ope_top, ope_w207, hud_00, title_copyrights. Checked in Vita3K: title, mission, hangar, shop, options, key
       config, HUD, pause; result screens, pilot-setup CONFIRM and operator banners only in preview
+- [x] Result popups (`dialog/dialog_result.gxt` = texture 2 of dialog_result.ark: First Clear Bonus, Level Up!,
+      stat names, Credits; the button words of that ARK are texture 0 = dialog.gxt). Boot notices used by the eboot:
+      `menu/title/ja/boot00.gxt` (anti-piracy, 2048x1024 swizzled U8U8U8) and `boot06.gxt` (auto-save, linear
+      U8U8U8); checked in Vita3K
 - [x] GXT type 0xA0000000 = non-power-of-two swizzle (Morton order padded to pow2); re-encoding keeps lower mips
 - [ ] Still Japanese: ending staff roll (`data/ending/ending_staff*`, `ending_cast*`); `result/result.gxt` and
       `event2d/ope29.gxt` (no ARK uses them, probably unused); ope_w207 lower mips
-- [ ] Skipped as unused: `data/menu/title/ja/*` (SAO leftovers), dummy_text_001, top_menu_dummy, mission_title
+- [ ] Skipped as unused: other `data/menu/title/ja/*` (SAO leftovers; the eboot loads only boot00/01/03/04/06), dummy_text_001, top_menu_dummy, mission_title
 - [x] Movies: none (empty `movie/`)
 
 ### Phase 5b: Text in the eboot
