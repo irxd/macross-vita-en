@@ -38,12 +38,12 @@ new work. Only copy a tool when a phase needs it, and change the title ID, names
 ## Local data (not in git)
 
 ```
-dump/app/PCSG00947/        raw encrypted dump (NoNpDrm, with sce_sys/package/work.bin)
-dump/patch/PCSG00947/      latest update, encrypted (uses the game's key)
-dump/addcont/PCSG00947/    DLC, if any (each with its own work.bin)
+dump/app/PCSG00947/        game 1.00, encrypted (NoNpDrm, with sce_sys/package/work.bin)
+dump/patch/PCSG00947/      update 1.02, encrypted (uses the game's key)
+dump/addcont/PCSG00947/    3 DLC (unlock keys only), licenses in dump/license/PCSG00947/<DLC>/*.rif
+dump/eboot/app|patch/PCSG00947/   FAGDec eboot.bin.elf + self_auth.bin for 1.00 and 1.02
 decrypted/app|patch|addcont/...   output of scripts/decrypt_vita.ps1 (psvpfsparser)
-eboot/                     FAGDec output: eboot.bin.elf + self_auth.bin per game version
-extracted/                 unpacked archives and text dumps for research
+extracted/app|patch/       files from the TOC (tools/apk.py extract), extracted/*_sub/<bundle>/ bundles
 ```
 
 Decrypt: `powershell -ExecutionPolicy Bypass -File scripts\decrypt_vita.ps1 -Parser "D:\Personal\release_win64_7\psvpfsparser.exe"`
@@ -51,6 +51,15 @@ Decrypt: `powershell -ExecutionPolicy Bypass -File scripts\decrypt_vita.ps1 -Par
 
 `eboot.bin` stays an encrypted SELF after decryption. Its ELF comes from FAGDec on the Vita (`eboot.bin.elf`), or
 from Vita3K's ELF dumping.
+
+## What we know about the formats
+
+Details are in PLAN.md "Findings". In short: Artdink engine (shared with SAO: Lost Song). Data is in
+`data/pack.idx` + `data.apk`/`data_rom.apk`/`field.apk`; update 1.02 has its own set in `patch/data/` that
+overrides by path (**build from 1.02**). `tools/apk.py` reads the TOC and the PACKFSHD bundles inside `data.apk`
+(`resident` holds the font). Text is in GOP tables `data/gop/text/ja/gop_text_*.gop` (UTF-8 in GENESTRT,
+referenced by index). Mission scripts are plain Lua. Font is big-endian BFNT with proportional ASCII. No movies.
+DLC are unlock keys only.
 
 ## Translation
 
