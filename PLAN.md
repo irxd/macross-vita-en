@@ -134,7 +134,7 @@ Facts from research:
 - [x] Result popups (`dialog/dialog_result.gxt` = texture 2 of dialog_result.ark: First Clear Bonus, Level Up!,
       stat names, Credits; the button words of that ARK are texture 0 = dialog.gxt). Boot notices used by the eboot:
       `menu/title/ja/boot00.gxt` (anti-piracy, 2048x1024 swizzled U8U8U8) and `boot06.gxt` (auto-save, linear
-      U8U8U8); checked in Vita3K
+      U8U8U8); checked in Vita3K, result popups checked on a real Vita (2026-11-21)
 - [x] GXT type 0xA0000000 = non-power-of-two swizzle (Morton order padded to pow2); re-encoding keeps lower mips
 - [ ] Still Japanese: ending staff roll (`data/ending/ending_staff*`, `ending_cast*`); `result/result.gxt` and
       `event2d/ope29.gxt` (no ARK uses them, probably unused); ope_w207 lower mips
@@ -158,7 +158,8 @@ Facts from research:
 - [x] English game name "Macross Delta Scramble" (`tools/rename_title.py`, `tools/build_sfo.py`)
 - [x] v0.1.0 builds: 4 patches, 5.1 MB; apply_patches output byte-identical to `build/`
 - [ ] Publish: `git add -f docs/patcher/patches`, GitHub repo + Pages (`irxd/macross-vita-en`), release zip
-- [ ] Screenshots from a real Vita, and a hardware test of the install steps
+- [x] Hardware test: the rePatch build (data + eboot) boots and runs on a real Vita (2026-11-21)
+- [ ] Screenshots from a real Vita for the README
 
 ## Glossary (draft; anime romanization)
 
