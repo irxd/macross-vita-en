@@ -57,6 +57,34 @@ def read_strtab(data, off):
     return [data[base + o:data.index(b'\0', base + o)].decode('utf-8') for o in offs]
 
 
+def build_strtab(strings, dedup=True, end_slot=True):
+    """GENESTRT body: u32 count, u32 0x10, u32 data_start, u32 total, u32 offsets[count + 1] (the last one is the
+    end of the string data; padded to 16), NUL-terminated UTF-8 strings (equal strings share one offset when
+    dedup), padded to 16. pack.idx tables have no end slot (end_slot=False)."""
+    offs, blob, seen = [], bytearray(), {}
+    for s in strings:
+        if dedup and s in seen:
+            offs.append(seen[s])
+            continue
+        seen[s] = len(blob)
+        offs.append(len(blob))
+        blob += s.encode('utf-8') + b'\0'
+    if end_slot:
+        offs.append(len(blob))
+    blob += bytes(-len(blob) % 16)
+    start = 0x10 + 4 * len(offs)
+    start += -start % 16
+    head = struct.pack('<4I', len(strings), 0x10, start, start + len(blob))
+    table = struct.pack(f'<{len(offs)}I', *offs)
+    return head + table + bytes(start - 0x10 - len(table)) + bytes(blob)
+
+
+def chunk(tag, body):
+    """One chunk; the body is zero-padded to 16 bytes (the size field includes the padding)."""
+    body = bytes(body) + bytes(-len(body) % 16)
+    return tag + struct.pack('<Q', len(body)) + body
+
+
 class Entry:
     __slots__ = ('index', 'path', 'pack', 'offset', 'size', 'zsize')
 

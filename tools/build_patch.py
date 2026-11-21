@@ -1,0 +1,62 @@
+"""Build the patched update pack set into build/rePatch/PCSG00947/patch/data/.
+
+    python -P -X utf8 tools/build_patch.py [--test]
+
+--test   fill untranslated text with Latin placeholder text (pipeline check in Vita3K)
+
+The text GOPs are written to every place the game can read them from:
+- the update's TOC (data_rom.apk): all 28 tables (the update only had 8; the rest are added to its tree)
+- the update's `resident` bundle (data.apk): all 28 tables (with the fonts)
+- the base game's `systext` (gop_text_system) and `battle_text_gop` (gop_text_battle) bundles, which the update
+  doesn't have: they are added to the update's data.apk
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import apk  # noqa: E402
+import apkbuild  # noqa: E402
+from build_text import TEXT_PREFIX, table_name, translate_gop  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+TID = 'PCSG00947'
+BASE = ROOT / 'decrypted/app' / TID / 'data'
+UPDATE = ROOT / 'decrypted/patch' / TID / 'patch/data'
+OUT = ROOT / 'build/rePatch' / TID / 'patch/data'
+
+
+def main(argv):
+    test = '--test' in argv
+    base, upd = apk.PackIndex(BASE / 'pack.idx'), apk.PackIndex(UPDATE / 'pack.idx')
+    stats = {}
+
+    def tr(path, data, count=False):
+        return translate_gop(data, table_name(path), stats if count else None, test)
+
+    # TOC copies: the update's version when it has one, else the base game's
+    upd_files = {e.path: e for e in upd.files if upd.pack_file(e.pack).exists()}
+    toc = {}
+    for e in base.files:
+        if e.path.startswith(TEXT_PREFIX):
+            src = (upd, upd_files[e.path]) if e.path in upd_files else (base, e)
+            toc[e.path] = tr(e.path, src[0].read(src[1]))
+
+    # bundles
+    resident = upd.read_subpack('resident')
+    bundles = {'resident': {e.path: tr(e.path, resident.read(e), True)
+                            for e in resident.files if e.path.startswith(TEXT_PREFIX)}}
+    base_bundles = {}
+    for name in ('systext', 'battle_text_gop'):
+        sp = base.read_subpack(name)
+        base_bundles[name] = (sp, {e.path: tr(e.path, sp.read(e)) for e in sp.files if e.path.startswith(TEXT_PREFIX)})
+
+    for p in apkbuild.write_update(UPDATE, OUT, toc, bundles, base_bundles):
+        print('wrote', p.relative_to(ROOT))
+    tt = sum(s['translated'] for s in stats.values())
+    tm = sum(s['missing'] for s in stats.values())
+    print(f'text: {tt} translated, {tm} missing' + (' (placeholder text)' if test and tm == 0 else ''))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
