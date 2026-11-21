@@ -1,8 +1,9 @@
 # Plan: Macross Delta Scramble English patch
 
-Status: **Phase 1, data access** (2026-11-21). The dump is decrypted, `tools/apk.py` reads every archive and bundle,
-and the text, font and script formats are identified (see Findings). Next: the APK/GOP writers with round-trip tests,
-then a test string in Vita3K.
+Status: **Phase 4/5, translation and images** (2026-11-21). The full pipeline works: `tools/build_patch.py` writes
+patched update archives that boot in Vita3K with English text and smaller Latin glyphs. UI text (common, menu, item,
+result, system) is translated; mission, skill and story tables are in progress. Next: textures with Japanese text
+(Phase 5), eboot strings (5b), on-device review.
 
 ## Goal
 
@@ -83,37 +84,49 @@ Facts from research:
 - [x] Title ID, versions: PCSG00947, app 01.00, update 01.02
 - [x] Decrypt the game, update and DLC (`scripts/decrypt_vita.ps1`)
 - [x] Read the APK index, files and bundles (`tools/apk.py list|extract|subextract`)
-- [ ] APK writer: rebuild the update's pack.idx + apks (or append changed files) and the `data.apk` bundles, with
-      byte-identical round-trip tests
-- [ ] Repacked archive loads in Vita3K (`scripts/vita3k_install.py` from Battride)
-- [ ] Load the eboot ELF (pyelftools/capstone): does the loader check the PACKHEDR hashes?
+- [x] APK writer (`tools/apkbuild.py`): rebuilds the update's pack.idx, data_rom.apk (changed files appended, missing
+      paths added to its tree) and data.apk (rebuilt or added bundles appended, FSLS MD5 updated). Byte-identical
+      round trip without changes; all bundles, GOP/ARK files and string tables round-trip exactly
+- [x] Repacked archives load in Vita3K: the PACKHEDR hashes are not checked (kept unchanged anyway)
+- [x] Vita3K: `scripts/vita3k_install.py [--base --dlc | --original]`, `scripts/vita3k_drive.ps1` (Vita3K at
+      `C:\Users\krism\Downloads\Vita\vita3k\Vita3K.exe`; title screen at ~55 s; Circle = `C` confirms, Cross goes
+      back; don't press C on name fields in the pilot setup)
 
 ### Phase 2: Text formats
-- [x] Text container found: GOP `gop_text_*.gop`, UTF-8, `\n`, `%1%` placeholders
-- [ ] `tools/gop.py`: GOP reader/writer (rebuild GENESTRT, round-trip test), map rows to `TEXT_*` ids
-- [ ] Find control codes (colour, button icons) and the display names stored in non-text GOPs (pilots, aircraft)
-- [ ] Full string dump (`extracted/string_dump.txt`, local) with counts by category
-- [ ] Text in the eboot rodata (as in Battride): list it and plan in-place replacement
-- [ ] Event scenes (`data/event2d`, `.ark`): where does their text come from?
+- [x] Text container: GOP `gop_text_*.gop`, UTF-8, `\n`, `%1%`/printf placeholders, `#i{RR}` button icons,
+      `#C{r,g,b}...#C{}` colour (`tools/gop.py`; strings referenced by index, GENESTRT rebuilt)
+- [x] Text copies: TOC (data_rom.apk), the update's `resident` bundle (all 28 tables) and the base game's `systext`
+      and `battle_text_gop` bundles; `build_patch.py` writes all of them
+- [x] Dump for translating: `python -P -X utf8 tools/build_text.py dump` -> `extracted/text_dump.json` (local)
+- [x] Tables `mail`, `talk`, `talk_main`, `multi`, `adv*` are unused SAO: Lost Song leftovers (skipped)
+- [x] Non-text GOPs only hold internal labels (debug mission names, SAO sword types)
+- [ ] Eboot rodata: debug messages and CSV headers, plus a few possible display strings
+      (`#i{RD} #i{STA} ゲームに戻る`, `#i{RR} ミッション終了`, `宇宙・空中` terrain names) -> Phase 5b
+- [ ] Event scenes (`data/event2d`, `.ark`): their text (operator screens) seems to be images
 
 ### Phase 3: Font and display
-- [x] Font has proportional ASCII (BFNT records, see Findings)
-- [ ] Find the box widths and add word wrap and overflow reports (`LINES`/`WIDE`, as in Battride `build_text.py`)
-- [ ] English test strings render in Vita3K
+- [x] `tools/font.py`: Latin glyphs (ASCII, Latin-1, quotes, ellipsis) of multibyte_a/_c scaled to 80% in place
+      in the DXT5 atlas (records: tight rect, y-offset to glyph top, baseline 34), space advance 6. Kana/kanji
+      unchanged. Checked in Vita3K: legible, sits on the Japanese baseline
+- [x] Word wrap to the Japanese box width (widest Japanese line, measured with the patched font) and `LINES`
+      overflow report (`build_text.py stats`). One-line Japanese strings are labels and aren't wrapped
+- [x] English renders in Vita3K (top menu dialog, help line, button bar)
+- [ ] Glyphs missing from the font: en/em dash, backslash, `~`, `ā` (avoid them)
 
-### Phase 4: Translation (`text/**/*.json`, sha1 keys)
-- [ ] Glossary first (below): characters, units, mecha, weapons, places, game terms
-- [ ] Menus, options, hangar, shop, tuning, pilot stats, help and tutorials
-- [ ] Aircraft, weapons, pilots, support units and item descriptions
-- [ ] Mission briefings, mission dialogue and battle chatter
-- [ ] Story scenes, Chaos and Windermere routes, and the second-half DLC content
-- [ ] Song titles (Walküre songs: use the official romanized/English titles)
+### Phase 4: Translation (`text/gop/*.json`, sha1 keys; guide and glossary in `text/GLOSSARY.md`)
+- [x] Glossary: factions, terms, all characters, mecha, songs
+- [x] common (names, aircraft, packs, weapons, songs), menu, menu_vita, item (bios), result, system, system_vita
+- [ ] mission, skill, story, battle(_vita), mission_vita, caption, worldmap, create_chara, log, sq (in progress)
 - [ ] Review pass on device
 
 ### Phase 5: Images
-- [ ] Textures are GXT: reuse `gxt.py`/`dxt.py` from Battride; layouts are `.ark` (find sprite rectangles)
-- [ ] Boot notice, title screen, YES/NO, menu headers, mission cut-ins (`cutin`), HUD labels, result screens,
-      `event2d_ja` bundle images
+- [x] Textures are GXT (`tools/gxt.py`, `tools/dxt.py` from Battride); PNG dump in `extracted/png` (local)
+- [ ] Layouts are `.ark` (sprite rectangles): reverse them, then `tools/build_images.py`
+- [ ] Textures with Japanese: topmenu, dialog (確認/決定/キャンセル... buttons), dialog_result, camp_select,
+      hangar_00/01/02, hangar_graph(_00) (stat labels), list_select, initial_setting_making, mission_mission(_01),
+      option_menu_00, option_keyconfig_00, result_making, result_result(_01), shop_shop_00, texture_common_window,
+      data/event2d ope_* (operator screens), hud_00, title_copyrights
+- [ ] Some textures use GXT type 0xa0000000 (not decoded yet, e.g. hud/ope_antimissile)
 - [x] Movies: none (empty `movie/`)
 
 ### Phase 5b: Text in the eboot

@@ -55,8 +55,11 @@ def main(argv):
 
     for p in apkbuild.write_update(UPDATE, OUT, toc, bundles, base_bundles):
         print('wrote', p.relative_to(ROOT))
+    lines = stats.pop('_lines', [])
     tt = sum(s['translated'] for s in stats.values())
     tm = sum(s['missing'] for s in stats.values())
+    if lines:
+        print(f'{len(lines)} strings overflow their box (see build_text.py stats)')
     print(f'text: {tt} translated, {tm} missing' + (' (placeholder text)' if test and tm == 0 else ''))
     return 0
 
