@@ -1,0 +1,70 @@
+# Macross Delta Scramble (PS Vita): English patch
+
+Fan translation patch for マクロスΔスクランブル (Macross Δ Scramble / Macross Delta Scramble), PS Vita, Japan only.
+Developer: **Artdink**. Publisher: Bandai Namco. Released 2016-10-20. Title ID **PCSG00947** (from fan databases;
+confirm it against the dump's `param.sfo`).
+
+The roadmap and current status are in [PLAN.md](PLAN.md). Update it when a phase or finding changes.
+
+## Template projects
+
+The user has finished two Vita patches. Reuse their **structure and release pipeline**, not their format tools:
+
+- `D:\Personal\battride-vita-en` (Kamen Rider Battride War Sousei, PCSG00675) is the closest model: a **new
+  translation** with no official English to port, just like this game. Copy from it: `scripts/decrypt_vita.ps1`
+  (already here), `scripts/vita3k_install.py`, `scripts/vita3k_drive.ps1`, `scripts/make_release.py`,
+  `scripts/apply_patches.py`, `tools/fself.py`, `tools/unfself.py`, `tools/build_sfo.py`, `tools/rename_title.py`,
+  `tools/gxt.py`, `tools/dxt.py`, `tools/build_eboot.py` (in-place rodata strings), `tools/build_movies.py`
+  (subtitles burned over movies), and the web patcher in `docs/`.
+- `D:\Personal\shin-gundam-musou-en` (PCSG00278) has the eboot hook approach (keystone, proportional font, word
+  wrap, text scale) in `tools/build_font.py` and `tools/re/`, and the DLC handling (`tools/decrypt_dlc.py`,
+  DLC redirect in the eboot).
+
+Their format tools (FPK2/STA for Eighting, LINKDATA/G1T for Koei Tecmo) do **not** apply. Artdink's formats are
+new work. Only copy a tool when a phase needs it, and change the title ID, names and paths.
+
+## Hard rules
+
+- **Never commit game data.** `.gitignore` is an allow-list. Add new source paths to it explicitly. `dump/`,
+  `decrypted/`, `extracted/`, `eboot/`, `build/` and `release/` stay local.
+- Translation files store **no Japanese game text**: key = first 10 hex digits of sha1(Japanese UTF-8),
+  value = English (same as both earlier projects).
+- Commit often with semantic messages: `feat(scope): …`, `fix: …`, `docs: …`, `chore: …`, `refactor: …`.
+  Expected scopes: `text`, `archive`, `font`, `eboot`, `images`, `movies`, `dlc`, `release`, `web`.
+- Run Python with `python -P` (no script-dir imports, but user site-packages with
+  capstone/keystone/unicorn/pyelftools/Pillow stay available; `-I` hides them).
+  Put throwaway scripts in the scratchpad, not in the repo.
+
+## Local data (not in git)
+
+```
+dump/app/PCSG00947/        raw encrypted dump (NoNpDrm, with sce_sys/package/work.bin)
+dump/patch/PCSG00947/      latest update, encrypted (uses the game's key)
+dump/addcont/PCSG00947/    DLC, if any (each with its own work.bin)
+decrypted/app|patch|addcont/...   output of scripts/decrypt_vita.ps1 (psvpfsparser)
+eboot/                     FAGDec output: eboot.bin.elf + self_auth.bin per game version
+extracted/                 unpacked archives and text dumps for research
+```
+
+Decrypt: `powershell -ExecutionPolicy Bypass -File scripts\decrypt_vita.ps1 -Parser "D:\Personal\release_win64_7\psvpfsparser.exe"`
+(needs internet: F00D key service cma.henkaku.xyz).
+
+`eboot.bin` stays an encrypted SELF after decryption. Its ELF comes from FAGDec on the Vita (`eboot.bin.elf`), or
+from Vita3K's ELF dumping.
+
+## Translation
+
+- No official English release of this game exists (Macross games stayed Japan-only for years because of overseas
+  licensing). Every line is a new translation, done by Claude. The user tests on hardware and reports overflow.
+- Names follow the anime's established English romanization (see the glossary in PLAN.md): Hayate Immelmann,
+  Freyja Wion, Mirage Farina Jenius, Walküre, Delta Flight, Chaos, Windermere, Aerial Knights, VF-31 Siegfried,
+  Sv-262 Draken III, and so on. Keep the glossary in PLAN.md up to date when a name is decided.
+- The red-shoulders blog's 2016 player guide (screenshot translations of the menus, missions, shop, aircraft) is
+  a reference for terms, not a source of text.
+
+## Environment notes
+
+- Windows. Bash tool is Git Bash (no `strings`; use Python). Python 3.13.
+- Printing Japanese: use `python -P -X utf8`.
+- Bash heredocs mangle backslashes in Python code (`'\\'` breaks); use `chr(92)`/pathlib or a script file.
+- `xdelta3.exe` is in `D:\Personal\shin-gundam-musou-en\tools\bin\`. psvpfsparser is in `D:\Personal\release_win64_7\`.
