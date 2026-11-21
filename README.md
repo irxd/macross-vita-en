@@ -14,6 +14,10 @@ Flight, Aerial Knights, VF-31 Siegfried, ...).
 > [web patcher](https://irxd.github.io/macross-vita-en/) or download the patch files from the
 > [Releases](https://github.com/irxd/macross-vita-en/releases) page. See [Install](#install).
 
+<p align="center"><img src="docs/screenshots/01-top-menu.png" width="420" alt="Top menu in English, on a PS Vita"> <img src="docs/screenshots/05-enemies-appeared.png" width="420" alt="Mission with English HUD and operator banner, on a PS Vita"></p>
+
+More screenshots: [Screenshots](#screenshots).
+
 ## What's translated
 
 - **Text:** menus, help lines, options, hangar, shop, items and pilot bios, aircraft, packs, weapons and songs,
@@ -112,11 +116,21 @@ restart the Vita.
 
 ## Known issues
 
-- First test release: not yet checked on a real PS Vita. Some lines may overflow their text box; please report
-  them with a screenshot.
+- First test release, tested on a real PS Vita but not played through. Some lines may overflow their text box;
+  please report them with a screenshot.
 - The staff roll is still Japanese.
 - Without the FAGDec `eboot.bin.elf`, the pause menu and a few labels stay Japanese.
 - Made for a real PS Vita. It was developed with the Vita3K emulator, but emulators are not a supported target.
+
+## Screenshots
+
+All taken on a real PS Vita.
+
+<table>
+<tr><td><img src="docs/screenshots/01-top-menu.png" alt="Top menu"><br><sub>Top menu</sub></td><td><img src="docs/screenshots/09-mission-select.png" alt="Mission select"><br><sub>Mission select</sub></td><td><img src="docs/screenshots/03-hangar-skills.png" alt="Hangar, pilot skills"><br><sub>Hangar, pilot skills</sub></td></tr>
+<tr><td><img src="docs/screenshots/02-story-intro.png" alt="Story intro"><br><sub>Story intro</sub></td><td><img src="docs/screenshots/04-briefing.png" alt="Briefing"><br><sub>Briefing</sub></td><td><img src="docs/screenshots/05-enemies-appeared.png" alt="Operator banner"><br><sub>Operator banner</sub></td></tr>
+<tr><td><img src="docs/screenshots/08-battle.png" alt="Battle HUD"><br><sub>Battle HUD</sub></td><td><img src="docs/screenshots/06-operator-banner.png" alt="Allies spotted"><br><sub>Allies spotted</sub></td><td><img src="docs/screenshots/07-hud-warning.png" alt="Warning"><br><sub>Warning</sub></td></tr>
+</table>
 
 ---
 
