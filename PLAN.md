@@ -136,7 +136,11 @@ Facts from research:
       `menu/title/ja/boot00.gxt` (anti-piracy, 2048x1024 swizzled U8U8U8) and `boot06.gxt` (auto-save, linear
       U8U8U8); checked in Vita3K, result popups checked on a real Vita (2026-11-21)
 - [x] GXT type 0xA0000000 = non-power-of-two swizzle (Morton order padded to pow2); re-encoding keeps lower mips
-- [ ] Still Japanese: ending staff roll (`data/ending/ending_staff*`, `ending_cast*`); `result/result.gxt` and
+- [x] Ending credits (`tools/build_ending.py`, `text/ending_staff.json`, `text/ending_cast.json`): the 10
+      textures that ending.ark/ending_limited.ark use (staff_0-2, cast_a-c, music_normal/run0/run1/dlc). Text
+      blocks found automatically and redrawn in place (Segoe UI Bold, symbol fallback for the star); names
+      romanized given-name first. Some readings are guesses (listed in the agents' notes); fix on report
+- [ ] Still Japanese: `result/result.gxt` and
       `event2d/ope29.gxt` (no ARK uses them, probably unused); ope_w207 lower mips
 - [ ] Skipped as unused: other `data/menu/title/ja/*` (SAO leftovers; the eboot loads only boot00/01/03/04/06), dummy_text_001, top_menu_dummy, mission_title
 - [x] Movies: none (empty `movie/`)
