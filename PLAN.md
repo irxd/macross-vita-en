@@ -165,12 +165,19 @@ Facts from research:
 - [ ] Publish: `git add -f docs/patcher/patches`, GitHub repo + Pages (`irxd/macross-vita-en`), release zip
 - [x] Hardware test: the rePatch build (data + eboot) boots and runs on a real Vita (2026-11-21)
 - [x] Screenshots from a real Vita for the README
-- [x] Rune Pika Sound Edition (PCSG00953, 2026-11-28): same eboot and update data (title layout `all_limited`,
-      `ending_limited.ark`, premium BGM bank `bgm_premium_edition` in its base game only). One patch for both;
-      apply_patches `--title` / web patcher Edition picker (auto from the folder name) write `rePatch/PCSG00953/`;
-      rename tools handle both IDs; Sound Edition strip in `title/logo.gxt` in English
-- [ ] PCSG00953 check: does its update 1.02 match ours byte for byte (patcher accepts the files)? Needs a player's
-      report or a dump
+- [x] Rune Pika Sound Edition (PCSG00953): base game dump (2026-11-29, `dump/rune pika edition/PCSG00953`,
+      decrypted to `decrypted/app/PCSG00953`): same data as PCSG00947 plus `bgm_premium_edition.acb` (+130 MB
+      in bgm_voice_ja.cpk); 246 `data/mtfx` shaders differ by a few bytes (we never touch them)
+- [x] The edition is built into the eboot: IsSoundEdition() at 0x8146c4e8 is `mov r0, #0; bx lr` in PCSG00947's
+      1.02 ELF; callers pick the title layout (all_limited), premium BGM and ending_limited.ark. Vita3K
+      (`vita3k_install.py --title PCSG00953`, PCSG00947's update data as a stand-in): with our eboot the Sound
+      Edition shows the standard title; with the flag set to 1 (`build_eboot.py --title PCSG00953`) it shows the
+      Sound Edition title with the English strip
+- [x] Release: manifest entries carry `titleIds`; the eboot patch is PCSG00947-only, so the Sound Edition gets the
+      data files only (patchers skip the eboot). `make_release` also builds `build/rePatch/PCSG00953` (same data,
+      flagged eboot) for local tests. Rename tools: exact Sound Edition names (TITLE/STITLE from its param.sfo)
+- [ ] PCSG00953 update 1.02 (`ux0:patch/PCSG00953`): confirm its data matches PCSG00947's (patcher accepts the
+      files), and its FAGDec ELF: if it equals ours except the flag, ship a Sound Edition eboot patch
 
 ## Glossary (draft; anime romanization)
 
