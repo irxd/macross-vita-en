@@ -37,14 +37,16 @@ new work. Only copy a tool when a phase needs it, and change the title ID, names
 
 ## Rune Pika Sound Edition (PCSG00953)
 
-Same update data as PCSG00947, so the data patch fits both. The base game (`dump/rune pika edition/PCSG00953`,
-decrypted to `decrypted/app/PCSG00953`) only adds `bgm_premium_edition.acb` and its audio. The **edition is built
-into the eboot**: IsSoundEdition() (0x8146c4e8 in the 1.02 ELF) returns 0 in PCSG00947's. It picks the
+Same content as PCSG00947 (text, images, fonts), but not the same bytes: its game and update
+(`dump/[PSV][PCSG00953] ...[V1.02][4DLC]/`, decrypted to `decrypted/app|patch/PCSG00953`) differ in compiled shaders
+(`data/mtfx`) and add `bgm_premium_edition.acb` and its audio. So each edition is built on its own files
+(`build_patch.py --title PCSG00953`) and gets its own patches (make_release per title, manifest `titleIds`). The
+**edition is built into the eboot**: IsSoundEdition() (0x8146c4e8 in the 1.02 ELF) returns 0 in PCSG00947's. It picks the
 `all_limited` title layout (Sound Edition strip in `title/logo.gxt`, English in images_ui.py), the premium songs
-and `ending_limited.ark`. So PCSG00947's eboot must never go to `rePatch/PCSG00953`: manifest entries carry
-`titleIds` and the eboot patch is PCSG00947-only. `build_eboot.py --title PCSG00953` sets the flag (local tests;
-`make_release` builds `build/rePatch/PCSG00953`). Vita3K: `vita3k_install.py --title PCSG00953 --base`. No
-PCSG00953 update dump yet.
+and `ending_limited.ark`. So PCSG00947's eboot must never go to `rePatch/PCSG00953`. There is no
+PCSG00953 FAGDec ELF yet, so the Sound Edition gets data patches only; `build_eboot.py --title PCSG00953` sets the
+flag in our ELF for local tests (`build/rePatch/PCSG00953/eboot.bin`). Vita3K: `vita3k_install.py --title
+PCSG00953 --base [--original-eboot]`.
 
 ## Local data (not in git)
 

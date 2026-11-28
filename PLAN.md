@@ -176,8 +176,16 @@ Facts from research:
 - [x] Release: manifest entries carry `titleIds`; the eboot patch is PCSG00947-only, so the Sound Edition gets the
       data files only (patchers skip the eboot). `make_release` also builds `build/rePatch/PCSG00953` (same data,
       flagged eboot) for local tests. Rename tools: exact Sound Edition names (TITLE/STITLE from its param.sfo)
-- [ ] PCSG00953 update 1.02 (`ux0:patch/PCSG00953`): confirm its data matches PCSG00947's (patcher accepts the
-      files), and its FAGDec ELF: if it equals ours except the flag, ship a Sound Edition eboot patch
+- [x] PCSG00953 update 1.02 (2026-11-29, `dump/[PSV][PCSG00953] ...[V1.02][4DLC]/patch/PCSG00953`, decrypted to
+      `decrypted/patch/PCSG00953`): **not byte-identical** to PCSG00947's: 248 `data/mtfx` shaders differ and its
+      `adx2` bundle adds `bgm_premium_edition.acb`; everything we translate is the same. So each edition gets its own
+      patches (`build_patch.py --title`, make_release per title, patches/PCSG00953/...); patchers pick the edition
+      from the files' checksums. Vita3K with its own encrypted 1.02 eboot + our data (`vita3k_install.py --title
+      PCSG00953 --base --original-eboot`): Sound Edition title with the English strip, English menus
+- [x] Paid DLC "エクストラ追加パック" (DLCPACKAGE000200, in that dump with reAddcont for PCSG00953): audio only
+      (`bgm_dlc1.acb` + `dlc/stream/bgm_voice_ja_dlc.cpk`); its song names are in the update's text. Nothing to do
+- [ ] PCSG00953 eboot: needs FAGDec's `eboot.bin.elf` of `ux0:patch/PCSG00953/eboot.bin` (+ self_auth.bin) in
+      `dump/eboot/patch/PCSG00953/`; make_release then adds its eboot patch (expected: our ELF with the flag at 1)
 
 ## Glossary (draft; anime romanization)
 

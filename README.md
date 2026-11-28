@@ -48,16 +48,16 @@ DLC needs nothing: the three DLC only unlock content that is already in the game
 
 #### Rune Pika Sound Edition (PCSG00953)
 
-The Sound Edition is the same game with 30 extra songs and its own title screen. It uses the same data patch
-(it needs its 1.02 update too). Follow the steps below with `PCSG00953` in place of `PCSG00947` in every path.
-The web patcher sees the edition from the folder name (`ux0:patch/PCSG00953`); if you copied only `patch/data`,
-set **Edition** to `PCSG00953` yourself. The files then go to `ux0:rePatch/PCSG00953/`. With `apply_patches.py`,
-add `--title PCSG00953`.
+The Sound Edition is the same game with 30 extra songs and its own title screen, and it needs its own 1.02 update
+too. Follow the steps below with `PCSG00953` in place of `PCSG00947` in every path. Both patchers recognize the
+Sound Edition's update files and write them to `ux0:rePatch/PCSG00953/` (the web patcher's **Edition** shows it).
 
-For now, skip the FAGDec step: the game program of each edition has its edition built in, and this version only
-has the English program for the standard edition. Never copy the standard edition's `eboot.bin` into
+For now, skip the FAGDec step: each edition's game program has its edition built in, and this version only has
+the English program for the standard edition. Never copy the standard edition's `eboot.bin` into
 `ux0:rePatch/PCSG00953/`: the game would turn into the standard edition and hide the 30 extra songs. Without it,
 the pause menu and a few labels stay Japanese.
+
+The paid "Extra Add-on Pack" DLC (15 more songs) is audio only; its song names are translated by the patch.
 
 ### Real PS Vita
 
