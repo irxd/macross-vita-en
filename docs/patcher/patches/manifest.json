@@ -1,6 +1,10 @@
 {
  "version": "0.1.0",
  "titleId": "PCSG00947",
+ "titleIds": [
+  "PCSG00947",
+  "PCSG00953"
+ ],
  "gameVersion": "1.02",
  "files": [
   {
@@ -27,8 +31,8 @@
    },
    "target": {
     "path": "rePatch/PCSG00947/patch/data/data.apk",
-    "size": 48031984,
-    "sha1": "fbaba81a60b3a29facb7fb8572cf69fff618e92e"
+    "size": 48027888,
+    "sha1": "cb07fa93410a5f5a3b9d33c7c1d9e8494818b4ce"
    }
   },
   {
@@ -41,8 +45,8 @@
    },
    "target": {
     "path": "rePatch/PCSG00947/patch/data/data_rom.apk",
-    "size": 90876784,
-    "sha1": "57518c7414f08916854d1a805507cd443bb66ab5"
+    "size": 90923376,
+    "sha1": "1de4fdb910e1e0dc4e9be0bab48768e25c4af2df"
    }
   },
   {
@@ -55,8 +59,8 @@
    },
    "target": {
     "path": "rePatch/PCSG00947/patch/data/pack.idx",
-    "size": 117392,
-    "sha1": "ca82f4c90f028dea0a3c944ed54efee50b6d7b4a"
+    "size": 117472,
+    "sha1": "042eb4d51fa66da46f99a72bf114bb4e8ab7f337"
    }
   }
  ]

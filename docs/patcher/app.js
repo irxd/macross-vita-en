@@ -1,11 +1,13 @@
 // Page code for the web patcher: folder picking, status, progress and saving. Logic lives in core.js.
-import { identify, candidates, patchFile, PatchError } from './core.js';
+import { identify, candidates, patchFile, PatchError, EDITIONS, DEFAULT_TITLE_ID, titleIdOf, targetPath } from './core.js';
 import { makeZip, crc32 } from './zip.js';
 import { titleFileKind, renameSfo, renameAppDb, loadSqlJs, TitleError, EN } from './title.js';
 
 const $ = (s) => document.querySelector(s);
 // found: patch name -> { file, entry }; bad: source path -> message (right path and size, wrong content)
-const state = { manifest: null, found: new Map(), bad: new Map(), checking: 0, busy: false, done: false };
+// titleId: the edition's rePatch folder (both editions share the update data, so the same patch fits)
+const state = { manifest: null, found: new Map(), bad: new Map(), checking: 0, busy: false, done: false,
+  titleId: DEFAULT_TITLE_ID, titleIdPicked: false };
 const canPickFolder = 'showDirectoryPicker' in window;
 const mb = (n) => (n < 10485760 ? (n / 1048576).toFixed(1) : Math.round(n / 1048576)) + ' MB';
 const entries = (origin) => state.manifest.files.filter((e) => e.source.origin === origin);
@@ -39,6 +41,7 @@ async function init() {
   });
   $('#patch').addEventListener('click', run);
   $('#zip').addEventListener('change', render);
+  $('#edition').addEventListener('change', (e) => { state.titleId = e.target.value; state.titleIdPicked = true; render(); });
   if (!canPickFolder) {                          // Firefox / Safari: zip only
     $('#zip').checked = true;
     $('#zip').disabled = true;
@@ -80,9 +83,11 @@ async function addFiles(list) {
   // only files with a path and size we need are hashed, so picking the whole game folder stays quick
   const todo = [...list].filter((f) => candidates(f, state.manifest).length);
   if (!todo.length) {
-    showError('No files of this patch in that folder. Choose the decrypted update folder (ux0:patch/PCSG00947 or its patch/data folder).');
+    showError('No files of this patch in that folder. Choose the decrypted update folder (ux0:patch/PCSG00947 or PCSG00953, or its patch/data folder).');
     return;
   }
+  const tid = !state.titleIdPicked && todo.map(titleIdOf).find(Boolean);   // the folder name tells the edition
+  if (tid) state.titleId = tid;
   state.checking += todo.length;
   render();
   for (const file of todo) {
@@ -118,6 +123,10 @@ function render() {
     : !zip ? 'Off: save straight into a folder you pick' : `On: one ~${mb(outSize)} zip to unzip yourself`;
   $('#zip').disabled = state.busy || !canPickFolder;
   $('#unzip-hint').hidden = !zip;
+  $('#edition').value = state.titleId;
+  $('#edition').disabled = state.busy;
+  $('#edition-note').textContent = EDITIONS[state.titleId];
+  $('#done-tid').textContent = state.titleId;
   const showMissing = have > 0 && miss.length > 0 && !state.checking;
   $('#missing').hidden = !showMissing && !state.bad.size;
   const lines = [...state.bad].slice(0, 4).map(([p, m]) => `${p}: ${m}`);
@@ -157,7 +166,8 @@ async function run() {
     for (const job of jobs) {
       const { entry } = job;
       const patch = new Uint8Array(await (await fetch('patcher/patches/' + entry.patch)).arrayBuffer());
-      const sink = mode === 'folder' ? await folderSink(root, entry.target.path) : zipSink(entry.target.path, zipEntries);
+      const out = targetPath(entry, state.titleId);
+      const sink = mode === 'folder' ? await folderSink(root, out) : zipSink(out, zipEntries);
       await patchFile(job.file, entry, patch, sink, (n) => {
         const f = (doneBefore + n) / total;
         setBar(f);
@@ -170,7 +180,7 @@ async function run() {
       const blob = makeZip(zipEntries);
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `rePatch-PCSG00947-english-v${state.manifest.version}.zip`;
+      a.download = `rePatch-${state.titleId}-english-v${state.manifest.version}.zip`;
       document.body.append(a);
       a.click();
       a.remove();

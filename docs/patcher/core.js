@@ -1,5 +1,5 @@
 // Patcher logic without any page code, so it runs the same in the browser and in Node (for testing).
-// The player picks the decrypted update folder (ux0:patch/PCSG00947, or its patch/data folder) and FAGDec's
+// The player picks the decrypted update folder (ux0:patch/PCSG00947 or PCSG00953, or its patch/data folder) and FAGDec's
 // eboot.bin.elf; every manifest entry names the original file by path, size and SHA-1, and the file it becomes in
 // rePatch.
 
@@ -10,6 +10,24 @@ export { PatchError };
 export async function sha1(blob) {
   const d = await crypto.subtle.digest('SHA-1', await blob.arrayBuffer());
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * The two editions share the same update 1.02 data, so one patch fits both; only the rePatch folder name differs.
+ * The manifest's target paths use the first one.
+ */
+export const EDITIONS = { PCSG00947: 'Standard edition', PCSG00953: 'Rune Pika Sound Edition' };
+export const DEFAULT_TITLE_ID = 'PCSG00947';
+
+/** Title ID named in a picked file's path (the player picked ux0:patch/PCSG00953, say), or null. */
+export function titleIdOf(file) {
+  const m = filePath(file).toUpperCase().match(/PCSG00(947|953)/);
+  return m ? m[0] : null;
+}
+
+/** The file's rePatch path for the chosen edition. */
+export function targetPath(entry, titleId) {
+  return entry.target.path.replace(/^rePatch\/PCSG\d{5}\//, `rePatch/${titleId}/`);
 }
 
 /** Path of a picked file relative to its folder, with / separators. */

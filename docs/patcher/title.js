@@ -2,8 +2,9 @@
 // from there) or a param.sfo. Same changes as tools/rename_title.py. No page code here, so it runs the
 // same in the browser and in Node (for testing).
 
-const TITLE_ID = 'PCSG00947';
+const TITLE_IDS = ['PCSG00947', 'PCSG00953'];          // standard edition, Rune Pika Sound Edition
 export const EN = 'Macross Delta Scramble';
+const EN_SOUND = 'Macross Delta Scramble Rune Pika Sound Edition';
 const EN_SHORT = 'Macross Delta\nScramble';             // two lines, like the Japanese short title
 // the short title has a line break in param.sfo; also accept it stored with a space instead
 const JA = { 'マクロスΔスクランブル': EN, 'マクロスΔ\nスクランブル': EN_SHORT, 'マクロスΔ スクランブル': EN_SHORT };
@@ -64,23 +65,37 @@ export function loadSqlJs() {
   return sqlPromise;
 }
 
-/** app.db: set the name entries of PCSG00947 that still hold the Japanese title or short title. */
+/** English for another Japanese name of the game (the Sound Edition's), or null. */
+function other(ja) {
+  if (!ja.startsWith('マクロスΔ')) return null;
+  if (ja.includes('\n')) return EN_SHORT;
+  return ja.includes('ルンピカ') ? EN_SOUND : EN;
+}
+
+/** app.db: set the name entries of PCSG00947 / PCSG00953 that still hold the Japanese title or short title. */
 export function renameAppDb(SQL, bytes) {
   let db;
   try {
     db = new SQL.Database(bytes);
     const has = db.exec("SELECT count(*) FROM sqlite_master WHERE name IN ('tbl_appinfo', 'tbl_appinfo_icon')");
     if (has[0].values[0][0] !== 2) throw new TitleError('This database is not the Vita\'s app.db.');
-    const found = db.exec('SELECT count(*) FROM tbl_appinfo WHERE titleId = ?', [TITLE_ID])[0].values[0][0];
-    if (!found) throw new TitleError('Macross Delta Scramble (PCSG00947) is not in this app.db.');
+    const ids = TITLE_IDS.filter((id) => db.exec('SELECT count(*) FROM tbl_appinfo WHERE titleId = ?', [id])[0].values[0][0]);
+    if (!ids.length) throw new TitleError('Macross Delta Scramble (PCSG00947 or PCSG00953) is not in this app.db.');
+    // every Japanese name value of the game: the known ones, plus any other starting with マクロスΔ
+    const names = new Map(Object.entries(JA));
+    for (const id of ids)
+      for (const sql of ['SELECT val FROM tbl_appinfo WHERE titleId = ?', 'SELECT title FROM tbl_appinfo_icon WHERE titleId = ?'])
+        for (const [v] of db.exec(sql, [id])[0]?.values ?? [])
+          if (typeof v === 'string' && !names.has(v) && other(v)) names.set(v, other(v));
     db.run('BEGIN');
     let n = 0;
-    for (const [ja, en] of Object.entries(JA)) {
-      db.run('UPDATE tbl_appinfo SET val = ? WHERE titleId = ? AND val = ?', [en, TITLE_ID, ja]);
-      n += db.getRowsModified();
-      db.run('UPDATE tbl_appinfo_icon SET title = ? WHERE titleId = ? AND title = ?', [en, TITLE_ID, ja]);
-      n += db.getRowsModified();
-    }
+    for (const id of ids)
+      for (const [ja, en] of names) {
+        db.run('UPDATE tbl_appinfo SET val = ? WHERE titleId = ? AND val = ?', [en, id, ja]);
+        n += db.getRowsModified();
+        db.run('UPDATE tbl_appinfo_icon SET title = ? WHERE titleId = ? AND title = ?', [en, id, ja]);
+        n += db.getRowsModified();
+      }
     db.run('COMMIT');
     const ok = db.exec('PRAGMA integrity_check')[0].values[0][0];
     if (ok !== 'ok') throw new TitleError(`Database check failed: ${ok}`);
