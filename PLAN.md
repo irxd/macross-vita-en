@@ -184,8 +184,9 @@ Facts from research:
       PCSG00953 --base --original-eboot`): Sound Edition title with the English strip, English menus
 - [x] Paid DLC "エクストラ追加パック" (DLCPACKAGE000200, in that dump with reAddcont for PCSG00953): audio only
       (`bgm_dlc1.acb` + `dlc/stream/bgm_voice_ja_dlc.cpk`); its song names are in the update's text. Nothing to do
-- [ ] PCSG00953 eboot: needs FAGDec's `eboot.bin.elf` of `ux0:patch/PCSG00953/eboot.bin` (+ self_auth.bin) in
-      `dump/eboot/patch/PCSG00953/`; make_release then adds its eboot patch (expected: our ELF with the flag at 1)
+- [x] PCSG00953 eboot (2026-11-29, FAGDec, `dump/eboot/app|patch/PCSG00953/`): a separate build (addresses
+      shift; IsSoundEdition() at 0x8146c504 returns 1), and all 13 eboot strings are found by hash. make_release
+      adds its eboot patch; Vita3K: Sound Edition title with the English strip
 
 ## Glossary (draft; anime romanization)
 

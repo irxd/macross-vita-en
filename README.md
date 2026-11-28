@@ -52,10 +52,9 @@ The Sound Edition is the same game with 30 extra songs and its own title screen,
 too. Follow the steps below with `PCSG00953` in place of `PCSG00947` in every path. Both patchers recognize the
 Sound Edition's update files and write them to `ux0:rePatch/PCSG00953/` (the web patcher's **Edition** shows it).
 
-For now, skip the FAGDec step: each edition's game program has its edition built in, and this version only has
-the English program for the standard edition. Never copy the standard edition's `eboot.bin` into
-`ux0:rePatch/PCSG00953/`: the game would turn into the standard edition and hide the 30 extra songs. Without it,
-the pause menu and a few labels stay Japanese.
+The FAGDec step works the same way with `ux0:patch/PCSG00953/eboot.bin`. Each edition's game program has its
+edition built in, so never copy the standard edition's `eboot.bin` into `ux0:rePatch/PCSG00953/` (or the other
+way round): the game would turn into the other edition.
 
 The paid "Extra Add-on Pack" DLC (15 more songs) is audio only; its song names are translated by the patch.
 

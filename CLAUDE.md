@@ -43,10 +43,10 @@ Same content as PCSG00947 (text, images, fonts), but not the same bytes: its gam
 (`build_patch.py --title PCSG00953`) and gets its own patches (make_release per title, manifest `titleIds`). The
 **edition is built into the eboot**: IsSoundEdition() (0x8146c4e8 in the 1.02 ELF) returns 0 in PCSG00947's. It picks the
 `all_limited` title layout (Sound Edition strip in `title/logo.gxt`, English in images_ui.py), the premium songs
-and `ending_limited.ark`. So PCSG00947's eboot must never go to `rePatch/PCSG00953`. There is no
-PCSG00953 FAGDec ELF yet, so the Sound Edition gets data patches only; `build_eboot.py --title PCSG00953` sets the
-flag in our ELF for local tests (`build/rePatch/PCSG00953/eboot.bin`). Vita3K: `vita3k_install.py --title
-PCSG00953 --base [--original-eboot]`.
+and `ending_limited.ark`. So each edition's eboot patch starts from its own FAGDec ELF
+(`dump/eboot/patch/PCSG00953/`, a separate build: IsSoundEdition() at 0x8146c504 returns 1; the strings are found
+by hash). `build_eboot.py --title PCSG00953` checks the flag (and sets it if given PCSG00947's ELF). Vita3K:
+`vita3k_install.py --title PCSG00953 --base [--original-eboot]`.
 
 ## Local data (not in git)
 
@@ -54,7 +54,7 @@ PCSG00953 --base [--original-eboot]`.
 dump/app/PCSG00947/        game 1.00, encrypted (NoNpDrm, with sce_sys/package/work.bin)
 dump/patch/PCSG00947/      update 1.02, encrypted (uses the game's key)
 dump/addcont/PCSG00947/    3 DLC (unlock keys only), licenses in dump/license/PCSG00947/<DLC>/*.rif
-dump/eboot/app|patch/PCSG00947/   FAGDec eboot.bin.elf + self_auth.bin for 1.00 and 1.02
+dump/eboot/app|patch/PCSG00947/   FAGDec eboot.bin.elf + self_auth.bin for 1.00 and 1.02 (same for PCSG00953)
 decrypted/app|patch|addcont/...   output of scripts/decrypt_vita.ps1 (psvpfsparser)
 extracted/app|patch/       files from the TOC (tools/apk.py extract), extracted/*_sub/<bundle>/ bundles
 ```
