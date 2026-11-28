@@ -70,15 +70,40 @@ def patch(elf: bytes, table: dict) -> tuple[bytes, Counter]:
     return bytes(out), used
 
 
+# The edition is built into the program: IsSoundEdition() is `mov r0, #0; bx lr` in PCSG00947's 1.02 eboot. When it
+# returns 1 the game shows the Rune Pika Sound Edition title (title.ark all_limited), its 30 premium songs and
+# ending_limited.ark. So PCSG00953 must never get PCSG00947's eboot as is.
+SOUND_FLAG = 0x8146c4e8
+FLAG_OFF, FLAG_ON = bytes.fromhex('0000a0e31eff2fe1'), bytes.fromhex('0100a0e31eff2fe1')
+
+
+def set_sound_edition(elf: bytes) -> bytes:
+    """PCSG00947's 1.02 ELF -> the Sound Edition's (IsSoundEdition returns 1)."""
+    e_phoff, = struct.unpack_from('<I', elf, 28)
+    _, off, vaddr, *_ = struct.unpack_from('<8I', elf, e_phoff)
+    o = off + SOUND_FLAG - vaddr
+    if elf[o:o + 8] == FLAG_ON:
+        return elf
+    if elf[o:o + 8] != FLAG_OFF:
+        raise ValueError(f'not the PCSG00947 1.02 ELF: {elf[o:o + 8].hex()} at {SOUND_FLAG:#x}')
+    return elf[:o] + FLAG_ON + elf[o + 8:]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--elf', type=Path, default=FAG / 'eboot.bin.elf')
     ap.add_argument('--auth', type=Path, default=None, help='default: self_auth.bin next to the ELF')
-    ap.add_argument('--out', type=Path, default=ROOT / 'build/rePatch/PCSG00947')
+    ap.add_argument('--title', default='PCSG00947', choices=('PCSG00947', 'PCSG00953'), type=str.upper,
+                    help='PCSG00953: the Rune Pika Sound Edition (IsSoundEdition set to 1)')
+    ap.add_argument('--out', type=Path, default=None, help='default: build/rePatch/<title>')
     a = ap.parse_args()
+    a.out = a.out or ROOT / 'build/rePatch' / a.title
     auth = a.auth or a.elf.with_name('self_auth.bin')
     table = json.loads(TABLE.read_text(encoding='utf8'))
     elf, used = patch(a.elf.read_bytes(), table)
+    if a.title == 'PCSG00953':
+        elf = set_sound_edition(elf)
+        print('Sound Edition: IsSoundEdition() returns 1')
     unused = set(table) - set(used)
     if unused:
         print(f'warning: {len(unused)} entries not found in the ELF: {sorted(unused)[:5]}')
