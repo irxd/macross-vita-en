@@ -164,7 +164,13 @@ Facts from research:
 - [x] v0.1.0 builds: 4 patches, 5.1 MB; apply_patches output byte-identical to `build/`
 - [ ] Publish: `git add -f docs/patcher/patches`, GitHub repo + Pages (`irxd/macross-vita-en`), release zip
 - [x] Hardware test: the rePatch build (data + eboot) boots and runs on a real Vita (2026-11-21)
-- [ ] Screenshots from a real Vita for the README
+- [x] Screenshots from a real Vita for the README
+- [x] Rune Pika Sound Edition (PCSG00953, 2026-11-28): same eboot and update data (title layout `all_limited`,
+      `ending_limited.ark`, premium BGM bank `bgm_premium_edition` in its base game only). One patch for both;
+      apply_patches `--title` / web patcher Edition picker (auto from the folder name) write `rePatch/PCSG00953/`;
+      rename tools handle both IDs; Sound Edition strip in `title/logo.gxt` in English
+- [ ] PCSG00953 check: does its update 1.02 match ours byte for byte (patcher accepts the files)? Needs a player's
+      report or a dump
 
 ## Glossary (draft; anime romanization)
 

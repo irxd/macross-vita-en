@@ -1,7 +1,8 @@
 # Macross Delta Scramble (PS Vita): English Patch
 
 A fan English translation patch for **マクロスΔスクランブル** (*Macross Δ Scramble* / *Macross Delta Scramble*,
-PS Vita, Japan only, `PCSG00947`, Artdink / Bandai Namco, 2016).
+PS Vita, Japan only, `PCSG00947`, Artdink / Bandai Namco, 2016). The **Rune Pika Sound Edition**
+(`PCSG00953`) is supported too; see [Rune Pika Sound Edition](#rune-pika-sound-edition-pcsg00953).
 
 There is no official English release of this game, so everything is a new translation. Names follow the
 established English romanization of the *Macross Delta* anime (Hayate Immelmann, Freyja Wion, Walküre, Delta
@@ -44,6 +45,15 @@ You patch files from **your own copy** of the game. No game data is included.
   [manual install](#manual-install).
 
 DLC needs nothing: the three DLC only unlock content that is already in the game and update.
+
+#### Rune Pika Sound Edition (PCSG00953)
+
+The Sound Edition is the same game with 30 extra songs and its own title screen. It uses the same patch. Follow
+the steps below with `PCSG00953` in place of `PCSG00947` in every path. The web patcher sees the edition from
+the folder name (`ux0:patch/PCSG00953`); if you copied only `patch/data`, set **Edition** to `PCSG00953`
+yourself. The files then go to `ux0:rePatch/PCSG00953/`. With `apply_patches.py`, add `--title PCSG00953`.
+
+Not yet tested on a Sound Edition copy. If the patcher says your files don't match, please open an issue.
 
 ### Real PS Vita
 
@@ -100,17 +110,18 @@ Copy the `rePatch` folder to `ux0:` so the files end up in `ux0:rePatch/PCSG0094
    The update path can be the decrypted `ux0:patch/PCSG00947` folder, its `patch/data` folder, or any folder
    holding the three files. Leave out the `eboot.bin.elf` path if you don't have it.
 
-   It finds each file by its name and checksum, patches it, and writes `out\rePatch\PCSG00947\...`.
+   It finds each file by its name and checksum, patches it, and writes `out\rePatch\PCSG00947\...`
+   (Sound Edition: add `--title PCSG00953` for `out\rePatch\PCSG00953\...`).
    No other tools are needed (the xdelta patches are applied by the script itself; `xdelta3 -d` works too).
 4. Copy `out\rePatch` to `ux0:` on the Vita.
 
 ### Updating to a new patch version
 
-Patch your **original** files again and replace the files in `ux0:rePatch/PCSG00947/`.
+Patch your **original** files again and replace the files in `ux0:rePatch/PCSG00947/` (or `PCSG00953`).
 
 ### Removing the patch
 
-Delete `ux0:rePatch/PCSG00947/`. If you changed `app.db`, copy your backup back to `ur0:shell/db/app.db` and
+Delete `ux0:rePatch/PCSG00947/` (or `PCSG00953`). If you changed `app.db`, copy your backup back to `ur0:shell/db/app.db` and
 restart the Vita.
 
 ## Known issues

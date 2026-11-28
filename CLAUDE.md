@@ -35,6 +35,15 @@ new work. Only copy a tool when a phase needs it, and change the title ID, names
   capstone/keystone/unicorn/pyelftools/Pillow stay available; `-I` hides them).
   Put throwaway scripts in the scratchpad, not in the repo.
 
+## Rune Pika Sound Edition (PCSG00953)
+
+Same program and update data as PCSG00947, so one patch fits both: the eboot has the `version_limited` /
+`all_limited` title layout (title.ark, Sound Edition strip in `title/logo.gxt`, English in images_ui.py),
+`ending_limited.ark`, and "premium" BGM rows (gop_bgm.gop `bPremium`, bank `bgm_premium_edition`). The 30 extra
+songs' .acb/.awb are in the Sound Edition's base game only (not in our dump), and we never touch the sound
+bundle. The tools write `rePatch/<title ID>/` from the picked folder name or `--title` / the web patcher's
+Edition picker. No PCSG00953 dump here: untested.
+
 ## Local data (not in git)
 
 ```
