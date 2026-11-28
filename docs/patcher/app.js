@@ -97,6 +97,8 @@ async function addFiles(list) {
     const id = await identify(file, state.manifest);
     state.checking--;
     if (id?.ok) {
+      // each edition has its own update files, so a matching file tells the edition
+      if (!state.titleIdPicked && id.entry.titleIds?.length === 1) state.titleId = id.entry.titleIds[0];
       state.found.set(id.entry.patch, { file, entry: id.entry });
       state.bad.delete(id.entry.source.path);
     } else if (id && !state.found.has(id.entry.patch)) {

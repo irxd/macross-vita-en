@@ -27,8 +27,7 @@
   {
    "patch": "patch/data/data.apk.xdelta",
    "titleIds": [
-    "PCSG00947",
-    "PCSG00953"
+    "PCSG00947"
    ],
    "source": {
     "path": "patch/data/data.apk",
@@ -45,8 +44,7 @@
   {
    "patch": "patch/data/data_rom.apk.xdelta",
    "titleIds": [
-    "PCSG00947",
-    "PCSG00953"
+    "PCSG00947"
    ],
    "source": {
     "path": "patch/data/data_rom.apk",
@@ -63,8 +61,7 @@
   {
    "patch": "patch/data/pack.idx.xdelta",
    "titleIds": [
-    "PCSG00947",
-    "PCSG00953"
+    "PCSG00947"
    ],
    "source": {
     "path": "patch/data/pack.idx",
@@ -76,6 +73,57 @@
     "path": "rePatch/PCSG00947/patch/data/pack.idx",
     "size": 117472,
     "sha1": "042eb4d51fa66da46f99a72bf114bb4e8ab7f337"
+   }
+  },
+  {
+   "patch": "PCSG00953/patch/data/data.apk.xdelta",
+   "titleIds": [
+    "PCSG00953"
+   ],
+   "source": {
+    "path": "patch/data/data.apk",
+    "origin": "patch",
+    "size": 37320288,
+    "sha1": "365b24363cd5bd7329584bc9471261f2f6935dd8"
+   },
+   "target": {
+    "path": "rePatch/PCSG00953/patch/data/data.apk",
+    "size": 48034032,
+    "sha1": "bb31af88d5986445739fca9bba91515616ff128a"
+   }
+  },
+  {
+   "patch": "PCSG00953/patch/data/data_rom.apk.xdelta",
+   "titleIds": [
+    "PCSG00953"
+   ],
+   "source": {
+    "path": "patch/data/data_rom.apk",
+    "origin": "patch",
+    "size": 89740800,
+    "sha1": "336b4795e58aacfa05bc2174b665d43d9897aa79"
+   },
+   "target": {
+    "path": "rePatch/PCSG00953/patch/data/data_rom.apk",
+    "size": 90923376,
+    "sha1": "c8dad5f2fd64d73c71e890dd4bea1ac6af92baea"
+   }
+  },
+  {
+   "patch": "PCSG00953/patch/data/pack.idx.xdelta",
+   "titleIds": [
+    "PCSG00953"
+   ],
+   "source": {
+    "path": "patch/data/pack.idx",
+    "origin": "patch",
+    "size": 114064,
+    "sha1": "25ec6297d5f3210f531673d81a07197ffed9e702"
+   },
+   "target": {
+    "path": "rePatch/PCSG00953/patch/data/pack.idx",
+    "size": 117472,
+    "sha1": "a4317d77c753bfaad1f3399e60a0b60c6b6bf364"
    }
   }
  ]
