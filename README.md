@@ -132,7 +132,7 @@ restart the Vita.
 - First test release, tested on a real PS Vita but not played through. Some lines may overflow their text box;
   please report them with a screenshot.
 - Without the FAGDec `eboot.bin.elf`, the pause menu and a few labels stay Japanese.
-- Made for and tested on a real PS Vita. Playing on an emulator such as Vita3K is untested and not supported.
+- Made for and tested on a real PS Vita. Playing on an emulator such as Vita3K is untested (it may well work).
 
 ## Screenshots
 
