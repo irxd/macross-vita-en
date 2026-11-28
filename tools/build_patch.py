@@ -1,8 +1,11 @@
-"""Build the patched update pack set into build/rePatch/PCSG00947/patch/data/.
+"""Build the patched update pack set into build/rePatch/<title>/patch/data/.
 
-    python -P -X utf8 tools/build_patch.py [--test]
+    python -P -X utf8 tools/build_patch.py [--test] [--title PCSG00953]
 
 --test   fill untranslated text with Latin placeholder text (pipeline check in Vita3K)
+--title  PCSG00947 (default) or PCSG00953, the Rune Pika Sound Edition: built on that title's own decrypted game and
+         update (its update differs only in compiled shaders and the premium song bank, so the same text, images
+         and fonts apply; their sources are read from PCSG00947)
 
 The text GOPs are written to every place the game can read them from:
 - the update's TOC (data_rom.apk): all 28 tables (the update only had 8; the rest are added to its tree)
@@ -23,14 +26,22 @@ import font  # noqa: E402
 from build_text import TEXT_PREFIX, table_name, translate_gop  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-TID = 'PCSG00947'
-BASE = ROOT / 'decrypted/app' / TID / 'data'
-UPDATE = ROOT / 'decrypted/patch' / TID / 'patch/data'
-OUT = ROOT / 'build/rePatch' / TID / 'patch/data'
+TITLES = ('PCSG00947', 'PCSG00953')
+
+
+def paths(tid):
+    """(base game data, update data, output) folders of a title."""
+    return (ROOT / 'decrypted/app' / tid / 'data', ROOT / 'decrypted/patch' / tid / 'patch/data',
+            ROOT / 'build/rePatch' / tid / 'patch/data')
 
 
 def main(argv):
     test = '--test' in argv
+    tid = argv[argv.index('--title') + 1].upper() if '--title' in argv else TITLES[0]
+    if tid not in TITLES:
+        sys.exit(f'unknown title {tid}')
+    BASE, UPDATE, OUT = paths(tid)
+    print(f'{tid}: {UPDATE}')
     base, upd = apk.PackIndex(BASE / 'pack.idx'), apk.PackIndex(UPDATE / 'pack.idx')
     stats = {}
 
