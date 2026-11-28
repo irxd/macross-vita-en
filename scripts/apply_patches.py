@@ -216,6 +216,10 @@ def main():
     bad, skipped_eboot = 0, False
     for i, e in enumerate(man['files'], 1):
         rel, want = e['source']['path'], e['source']['sha1']
+        if tid not in e.get('titleIds', [tid]):
+            # PCSG00947's eboot would turn the Sound Edition into the standard edition (its edition flag is built in)
+            print(f'[{i}/{len(man["files"])}] skipped {rel}: not for {tid} in this patch version')
+            continue
         src = None
         for folder in a.folders:
             if folder.is_file():        # a file given directly (eboot.bin.elf)

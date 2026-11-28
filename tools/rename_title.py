@@ -20,13 +20,14 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from build_sfo import set_strings, VALUES, TITLE, STITLE
+from build_sfo import set_strings, values_for, TITLE, STITLE, SOUND_TITLE, SOUND_STITLE
 
 TITLE_IDS = ('PCSG00947', 'PCSG00953')     # standard edition, Rune Pika Sound Edition
 TITLE_ID = ' / '.join(TITLE_IDS)
-EN_SOUND = 'Macross Delta Scramble Rune Pika Sound Edition'
+EN_SOUND = SOUND_TITLE
 # the short title has a line break in param.sfo; also accept it stored with a space instead
-JA = {'マクロスΔスクランブル': TITLE, 'マクロスΔ\nスクランブル': STITLE, 'マクロスΔ スクランブル': STITLE}
+JA = {'マクロスΔスクランブル': TITLE, 'マクロスΔ\nスクランブル': STITLE, 'マクロスΔ スクランブル': STITLE,
+      'マクロスΔスクランブル ルンピカ♪サウンドエディション': SOUND_TITLE, 'マクロスΔスクランブルルンピカSE': SOUND_STITLE}
 
 
 def other(ja):
@@ -65,7 +66,7 @@ def rename_db(path):
 def rename_sfo(path):
     p = Path(path)
     old = p.read_bytes()
-    out = set_strings(old, VALUES)
+    out = set_strings(old, values_for(old))
     p.write_bytes(out)
     return int(out != old)
 

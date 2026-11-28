@@ -33,6 +33,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TID = 'PCSG00947'
 BUILD = ROOT / 'build/rePatch' / TID
+SOUND = ROOT / 'build/rePatch/PCSG00953'      # Rune Pika Sound Edition: same data, its own eboot flag
+EDITIONS = ['PCSG00947', 'PCSG00953']         # one update 1.02 data set for both editions
 ORIG = [('patch', ROOT / 'decrypted/patch' / TID), ('app', ROOT / 'decrypted/app' / TID)]   # 1.02 first
 EBOOT_ELF = ROOT / 'dump/eboot/patch' / TID / 'eboot.bin.elf'     # FAGDec output of the 1.02 eboot
 WEB = ROOT / 'docs/patcher/patches'
@@ -96,6 +98,13 @@ def main():
             run(sys.executable, '-P', ROOT / 'tools/build_eboot.py', '--elf', EBOOT_ELF, '--out', BUILD)
         else:
             print(f'skipping the eboot: {EBOOT_ELF} not found')
+        # local test copy for the Rune Pika Sound Edition: same data, eboot with IsSoundEdition() = 1
+        if SOUND.exists():
+            shutil.rmtree(SOUND)
+        shutil.copytree(BUILD / 'patch', SOUND / 'patch')
+        if EBOOT_ELF.is_file():
+            run(sys.executable, '-P', ROOT / 'tools/build_eboot.py', '--elf', EBOOT_ELF, '--title', 'PCSG00953',
+                '--out', SOUND)
     files = sorted(p for p in BUILD.rglob('*') if p.is_file())
     if not files:
         sys.exit(f'nothing built in {BUILD}')
@@ -128,11 +137,11 @@ def main():
         assert ok, f'{rel}: applying the patch does not reproduce {dst}'
         target = f'rePatch/{TID}/{rel}'
         lines.append(f'{rel}  [{origin}] {src_sha} -> ux0:{target} {dst_sha}')
-        manifest.append({'patch': rel + '.xdelta',
+        # the eboot fits PCSG00947 only: the Sound Edition's has IsSoundEdition() = 1 (tools/build_eboot.py)
+        manifest.append({'patch': rel + '.xdelta', 'titleIds': [TID] if origin == 'eboot' else EDITIONS,
                          'source': {'path': src.name if origin == 'eboot' else rel, 'origin': origin, 'size': src.stat().st_size, 'sha1': src_sha},
                          'target': {'path': target, 'size': dst.stat().st_size, 'sha1': dst_sha}})
-    man = {'version': a.version, 'titleId': TID, 'titleIds': ['PCSG00947', 'PCSG00953'],  # same data, both editions
-           'gameVersion': '1.02', 'files': manifest}
+    man = {'version': a.version, 'titleId': TID, 'titleIds': EDITIONS, 'gameVersion': '1.02', 'files': manifest}
     (out / 'patches/manifest.json').write_text(json.dumps(man, indent=1) + '\n', encoding='utf-8')
     (out / 'checksums.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     (out / 'tools').mkdir()
@@ -149,7 +158,7 @@ def main():
     zpath = out.parent / (out.name + '.zip')
     zip_dir(out, zpath, out.parent)
     local = out.parent / f'{out.name}-rePatch-LOCAL-ONLY.zip'
-    zip_dir(BUILD, local, BUILD.parent.parent)          # rePatch/PCSG00947/...
+    zip_dir(BUILD.parent, local, BUILD.parent.parent)   # rePatch/PCSG00947/..., rePatch/PCSG00953/...
 
     psize = sum(p.stat().st_size for p in (out / 'patches').rglob('*.xdelta'))
     print(f'\n{len(manifest)} patches ({psize:,} bytes), {len(skipped)} unchanged files skipped')

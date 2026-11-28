@@ -15,6 +15,24 @@ STITLE = 'Macross Delta\nScramble'             # short title (under the icon), t
                                                 # one; the slot holds 52 bytes
 # _00 = shown when the system language is Japanese
 VALUES = {'TITLE': TITLE, 'TITLE_00': TITLE, 'STITLE': STITLE, 'STITLE_00': STITLE}
+# Rune Pika Sound Edition (PCSG00953): マクロスΔスクランブル ルンピカ♪サウンドエディション / マクロスΔスクランブルルンピカSE
+SOUND_TITLE = 'Macross Delta Scramble Rune Pika Sound Edition'
+SOUND_STITLE = 'Macross Delta\nScramble Rune Pika SE'
+SOUND_VALUES = {'TITLE': SOUND_TITLE, 'TITLE_00': SOUND_TITLE, 'STITLE': SOUND_STITLE, 'STITLE_00': SOUND_STITLE}
+
+
+def title_id(sfo: bytes) -> str:
+    """TITLE_ID of a param.sfo ('' if missing)."""
+    _, _, key_tab, data_tab, n = struct.unpack_from('<4sIIII', sfo)
+    for i in range(n):
+        ko, _, ln, _, do = struct.unpack_from('<HHIII', sfo, 20 + 16 * i)
+        if sfo[key_tab + ko:sfo.index(b'\0', key_tab + ko)] == b'TITLE_ID':
+            return sfo[data_tab + do:data_tab + do + ln].rstrip(b'\0').decode()
+    return ''
+
+
+def values_for(sfo: bytes) -> dict:
+    return SOUND_VALUES if title_id(sfo) == 'PCSG00953' else VALUES
 
 
 def set_strings(sfo: bytes, values: dict, required=('TITLE', 'STITLE')) -> bytes:
