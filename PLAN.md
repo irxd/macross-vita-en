@@ -3,7 +3,7 @@
 Status: **Phase 4/5, translation and images** (2026-11-21). The full pipeline works: `tools/build_patch.py` writes
 patched update archives that boot in Vita3K with English text and smaller Latin glyphs. All game text is translated (2,068 strings; common, menu, item,
 result, system, mission, skill, story...). Menu, hangar, shop, options, result, HUD and operator textures are English. Eboot strings and the release
-pipeline (xdelta, web patcher, README) are done; v0.1.0 builds. Next: on-device review, staff roll.
+pipeline (xdelta, web patcher, README) are done; v0.1.0 builds. Next: on-device review.
 
 ## Goal
 
@@ -136,7 +136,8 @@ Facts from research:
       `menu/title/ja/boot00.gxt` (anti-piracy, 2048x1024 swizzled U8U8U8) and `boot06.gxt` (auto-save, linear
       U8U8U8); checked in Vita3K, result popups checked on a real Vita (2026-11-21)
 - [x] GXT type 0xA0000000 = non-power-of-two swizzle (Morton order padded to pow2); re-encoding keeps lower mips
-- [x] Ending credits (`tools/build_ending.py`, `text/ending_staff.json`, `text/ending_cast.json`): the 10
+- [x] Ending credits kept Japanese by choice (user, 2026-11-28). The English version stays opt-in:
+      `build_patch.py --credits` (`tools/build_ending.py`, `text/ending_staff.json`, `text/ending_cast.json`): the 10
       textures that ending.ark/ending_limited.ark use (staff_0-2, cast_a-c, music_normal/run0/run1/dlc). Text
       blocks found automatically and redrawn in place (Segoe UI Bold, symbol fallback for the star); names
       romanized given-name first. Some readings are guesses (listed in the agents' notes); fix on report

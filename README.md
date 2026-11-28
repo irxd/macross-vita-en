@@ -7,8 +7,8 @@ There is no official English release of this game, so everything is a new transl
 established English romanization of the *Macross Delta* anime (Hayate Immelmann, Freyja Wion, Walküre, Delta
 Flight, Aerial Knights, VF-31 Siegfried, ...).
 
-> **Status: v0.1.0, first test release.** The game text, the menu, HUD and operator-screen images and the
-> ending credits are translated. Some lines may overflow their box.
+> **Status: v0.1.0, first test release.** The game text and the menu, HUD and operator-screen images are
+> translated. Some lines may overflow their box.
 >
 > **The patch requires update 1.02.** Patch it in your browser with the
 > [web patcher](https://irxd.github.io/macross-vita-en/) or download the patch files from the
@@ -27,8 +27,7 @@ More screenshots: [Screenshots](#screenshots).
 - **Game program (optional, needs FAGDec):** the in-mission pause menu, mission terrain names and set-bonus levels.
 - **Images:** top menu, dialogs, side select, hangar (stats, skills, weapons, set bonuses), mission list, shop,
   options and button config, results, HUD wingman orders, operator banners and the title copyrights.
-- **Ending credits:** staff, cast and music credits, with names romanized (given name first).
-- **Not translated:** voices (Japanese audio; battle voices have no subtitles in the original game either) and
+- **Not translated:** the ending credits (kept in Japanese), voices (Japanese audio; battle voices have no subtitles in the original game either) and
   the game's name on the home screen (optional fix below).
 
 ## Install
@@ -118,7 +117,6 @@ restart the Vita.
 
 - First test release, tested on a real PS Vita but not played through. Some lines may overflow their text box;
   please report them with a screenshot.
-- Some name readings in the ending credits are best guesses; corrections are welcome.
 - Without the FAGDec `eboot.bin.elf`, the pause menu and a few labels stay Japanese.
 - Made for a real PS Vita. It was developed with the Vita3K emulator, but emulators are not a supported target.
 

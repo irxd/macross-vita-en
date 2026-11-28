@@ -47,7 +47,8 @@ def main(argv):
 
     # bundles: every bundle holding a changed file is rebuilt (the update's) or added (base-only ones)
     images = build_images.build()
-    images.update(build_ending.build())         # ending credits (text/ending.json)
+    if '--credits' in argv:                     # English ending credits: off, the release keeps them Japanese
+        images.update(build_ending.build())
     for path, data in images.items():
         toc[path] = data
     changed = dict(toc)
