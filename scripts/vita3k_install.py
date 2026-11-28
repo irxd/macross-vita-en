@@ -41,7 +41,7 @@ def sources(tid):
 
 
 def work_bin(tid):
-    for d in (ROOT / 'dump/app' / tid, ROOT / 'dump/rune pika edition' / tid, *(ROOT / 'dump').glob(f'*/app/{tid}')):
+    for d in (ROOT / 'dump/app' / tid, *(ROOT / 'dump').glob(f'*/app/{tid}')):
         if (d / 'sce_sys/package/work.bin').is_file():
             return d / 'sce_sys/package/work.bin'
     sys.exit(f'no NoNpDrm work.bin for {tid} in dump/')

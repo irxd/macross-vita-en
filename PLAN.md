@@ -165,7 +165,7 @@ Facts from research:
 - [ ] Publish: `git add -f docs/patcher/patches`, GitHub repo + Pages (`irxd/macross-vita-en`), release zip
 - [x] Hardware test: the rePatch build (data + eboot) boots and runs on a real Vita (2026-11-21)
 - [x] Screenshots from a real Vita for the README
-- [x] Rune Pika Sound Edition (PCSG00953): base game dump (2026-11-29, `dump/rune pika edition/PCSG00953`,
+- [x] Rune Pika Sound Edition (PCSG00953): base game dump (2026-11-29, now in `dump/[PSV][PCSG00953] ...[V1.02][4DLC]/app`,
       decrypted to `decrypted/app/PCSG00953`): same data as PCSG00947 plus `bgm_premium_edition.acb` (+130 MB
       in bgm_voice_ja.cpk); 246 `data/mtfx` shaders differ by a few bytes (we never touch them)
 - [x] The edition is built into the eboot: IsSoundEdition() at 0x8146c4e8 is `mov r0, #0; bx lr` in PCSG00947's
