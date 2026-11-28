@@ -76,6 +76,23 @@
    }
   },
   {
+   "patch": "PCSG00953/eboot.bin.xdelta",
+   "titleIds": [
+    "PCSG00953"
+   ],
+   "source": {
+    "path": "eboot.bin.elf",
+    "origin": "eboot",
+    "size": 15637332,
+    "sha1": "cd04fb93652af071f9851253daaa49a1e89d9f4a"
+   },
+   "target": {
+    "path": "rePatch/PCSG00953/eboot.bin",
+    "size": 15641428,
+    "sha1": "99b9d4ac80914a2bc146b49a92150331f612c7ab"
+   }
+  },
+  {
    "patch": "PCSG00953/patch/data/data.apk.xdelta",
    "titleIds": [
     "PCSG00953"
