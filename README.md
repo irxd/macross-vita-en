@@ -132,7 +132,7 @@ restart the Vita.
 - First test release, tested on a real PS Vita but not played through. Some lines may overflow their text box;
   please report them with a screenshot.
 - Without the FAGDec `eboot.bin.elf`, the pause menu and a few labels stay Japanese.
-- Made for a real PS Vita. It was developed with the Vita3K emulator, but emulators are not a supported target.
+- Made for and tested on a real PS Vita. Playing on an emulator such as Vita3K is untested and not supported.
 
 ## Screenshots
 
@@ -203,7 +203,7 @@ Pages.
 ```
 tools/      format tools and builders (apk, apkbuild, gop, build_text, font, gxt, dxt, ark, build_images,
             build_patch, build_eboot, fself, build_sfo, rename_title)
-scripts/    decrypt_vita.ps1, vita3k_install.py / vita3k_drive.ps1 (emulator testing), make_release.py,
+scripts/    decrypt_vita.ps1, vita3k_install.py / vita3k_drive.ps1 (quick checks during development only), make_release.py,
             apply_patches.py (player tool, shipped in the release zip)
 text/       gop/<table>.json and eboot.json (sha1 key -> English), GLOSSARY.md (translation guide and names)
 docs/       web patcher (GitHub Pages)
@@ -213,7 +213,7 @@ docs/       web patcher (GitHub Pages)
 
 - Translation and tools: this project
 - Names: the official English romanization of the *Macross Delta* anime
-- Tools used: VitaShell, rePatch, FAGDec, psvpfsparser, Vita3K, xdelta3, capstone, Pillow
+- Tools used: VitaShell, rePatch, FAGDec, psvpfsparser, Vita3K (development checks), xdelta3, capstone, Pillow
 - Release pipeline and web patcher adapted from the author's
   [Battride War Genesis](https://github.com/irxd/battride-vita-en) and
   [Shin Gundam Musou](https://github.com/irxd/shin-gundam-musou-en) English patches
