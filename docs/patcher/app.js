@@ -10,10 +10,13 @@ const state = { manifest: null, found: new Map(), bad: new Map(), checking: 0, b
   titleId: DEFAULT_TITLE_ID, titleIdPicked: false };
 const canPickFolder = 'showDirectoryPicker' in window;
 const mb = (n) => (n < 10485760 ? (n / 1048576).toFixed(1) : Math.round(n / 1048576)) + ' MB';
-const entries = (origin) => state.manifest.files.filter((e) => e.source.origin === origin);
+// the manifest entries for the chosen edition (PCSG00947's eboot doesn't fit the Sound Edition: its edition flag is
+// built into the program)
+const files = () => state.manifest.files.filter((e) => (e.titleIds ?? [state.titleId]).includes(state.titleId));
+const entries = (origin) => files().filter((e) => e.source.origin === origin);
 const foundOf = (origin) => entries(origin).filter((e) => state.found.has(e.patch)).length;
 // the eboot (FAGDec's eboot.bin.elf) is optional: without it only the text built into the program stays Japanese
-const missing = () => state.manifest.files.filter((e) => e.source.origin !== 'eboot' && !state.found.has(e.patch));
+const missing = () => files().filter((e) => e.source.origin !== 'eboot' && !state.found.has(e.patch));
 
 async function init() {
   try {
@@ -114,18 +117,19 @@ function render() {
       : n ? `${n} of ${total} files found` : el.dataset.hint;
     el.querySelector('.meta').textContent = n === total && total ? 'Done' : origin === 'eboot' ? 'Choose file' : 'Choose folder';
   }
-  const all = state.manifest.files.filter((e) => e.source.origin !== 'eboot').length + foundOf('eboot');
-  const have = state.found.size;
+  const all = files().filter((e) => e.source.origin !== 'eboot').length + foundOf('eboot');
+  const have = jobsFor().length;
   const miss = missing();
   const zip = $('#zip').checked;
-  const outSize = state.manifest.files.reduce((n, e) => n + e.target.size, 0);
+  const outSize = files().reduce((n, e) => n + e.target.size, 0);
   $('#zip-note').textContent = !canPickFolder ? 'Saving to a folder needs Chrome or Edge'
     : !zip ? 'Off: save straight into a folder you pick' : `On: one ~${mb(outSize)} zip to unzip yourself`;
   $('#zip').disabled = state.busy || !canPickFolder;
   $('#unzip-hint').hidden = !zip;
   $('#edition').value = state.titleId;
   $('#edition').disabled = state.busy;
-  $('#edition-note').textContent = EDITIONS[state.titleId];
+  $('#edition-note').textContent = EDITIONS[state.titleId] +
+    (entries('eboot').length || !state.manifest.files.some((e) => e.source.origin === 'eboot') ? '' : ' (data files only in this version)');
   $('#done-tid').textContent = state.titleId;
   const showMissing = have > 0 && miss.length > 0 && !state.checking;
   $('#missing').hidden = !showMissing && !state.bad.size;
@@ -143,13 +147,19 @@ function render() {
   }
 }
 
+/** Found files whose patch fits the chosen edition. */
+function jobsFor() {
+  const ok = new Set(files().map((e) => e.patch));
+  return [...state.found.values()].filter((j) => ok.has(j.entry.patch));
+}
+
 function setStatus(title, sub) { $('#status').textContent = title; $('#status-sub').textContent = sub; }
 function setBar(f) { $('#bar').hidden = f == null; $('#bar i').style.width = `${Math.round((f ?? 0) * 100)}%`; }
 
 async function run() {
   hideError();
   const mode = $('#zip').checked ? 'zip' : 'folder';
-  const jobs = [...state.found.values()];
+  const jobs = jobsFor();
   const total = jobs.reduce((n, j) => n + j.entry.target.size, 0);
   let doneBefore = 0;
   state.busy = true; state.done = false;

@@ -9,6 +9,9 @@
  "files": [
   {
    "patch": "eboot.bin.xdelta",
+   "titleIds": [
+    "PCSG00947"
+   ],
    "source": {
     "path": "eboot.bin.elf",
     "origin": "eboot",
@@ -23,6 +26,10 @@
   },
   {
    "patch": "patch/data/data.apk.xdelta",
+   "titleIds": [
+    "PCSG00947",
+    "PCSG00953"
+   ],
    "source": {
     "path": "patch/data/data.apk",
     "origin": "patch",
@@ -37,6 +44,10 @@
   },
   {
    "patch": "patch/data/data_rom.apk.xdelta",
+   "titleIds": [
+    "PCSG00947",
+    "PCSG00953"
+   ],
    "source": {
     "path": "patch/data/data_rom.apk",
     "origin": "patch",
@@ -51,6 +62,10 @@
   },
   {
    "patch": "patch/data/pack.idx.xdelta",
+   "titleIds": [
+    "PCSG00947",
+    "PCSG00953"
+   ],
    "source": {
     "path": "patch/data/pack.idx",
     "origin": "patch",

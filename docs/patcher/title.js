@@ -7,8 +7,12 @@ export const EN = 'Macross Delta Scramble';
 const EN_SOUND = 'Macross Delta Scramble Rune Pika Sound Edition';
 const EN_SHORT = 'Macross Delta\nScramble';             // two lines, like the Japanese short title
 // the short title has a line break in param.sfo; also accept it stored with a space instead
-const JA = { 'マクロスΔスクランブル': EN, 'マクロスΔ\nスクランブル': EN_SHORT, 'マクロスΔ スクランブル': EN_SHORT };
-const SFO = { TITLE: EN, TITLE_00: EN, STITLE: EN_SHORT, STITLE_00: EN_SHORT };   // _00: Japanese system language
+const EN_SOUND_SHORT = 'Macross Delta\nScramble Rune Pika SE';
+const JA = { 'マクロスΔスクランブル': EN, 'マクロスΔ\nスクランブル': EN_SHORT, 'マクロスΔ スクランブル': EN_SHORT,
+  'マクロスΔスクランブル ルンピカ♪サウンドエディション': EN_SOUND, 'マクロスΔスクランブルルンピカSE': EN_SOUND_SHORT };
+// _00: Japanese system language
+const SFO = { TITLE: EN, TITLE_00: EN, STITLE: EN_SHORT, STITLE_00: EN_SHORT };
+const SFO_SOUND = { TITLE: EN_SOUND, TITLE_00: EN_SOUND, STITLE: EN_SOUND_SHORT, STITLE_00: EN_SOUND_SHORT };
 const SQLITE = 'SQLite format 3\0';
 const SQLJS = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/';
 
@@ -28,16 +32,21 @@ export function renameSfo(bytes) {
   const d = new Uint8Array(bytes);
   const v = new DataView(d.buffer);
   const keyTab = v.getUint32(8, true), dataTab = v.getUint32(12, true), n = v.getUint32(16, true);
+  const entry = (i) => {
+    const e = 20 + 16 * i;
+    let end = keyTab + v.getUint16(e, true);
+    while (d[end]) end++;
+    return { e, key: new TextDecoder().decode(d.subarray(keyTab + v.getUint16(e, true), end)),
+      fmt: v.getUint16(e + 2, true), len: v.getUint32(e + 4, true), max: v.getUint32(e + 8, true),
+      off: dataTab + v.getUint32(e + 12, true) };
+  };
+  const tid = [...Array(n).keys()].map(entry).find((x) => x.key === 'TITLE_ID');
+  const names = tid && new TextDecoder().decode(d.subarray(tid.off, tid.off + tid.len)).startsWith('PCSG00953') ? SFO_SOUND : SFO;
   let done = 0, changed = false;
   for (let i = 0; i < n; i++) {
-    const e = 20 + 16 * i;
-    const ko = v.getUint16(e, true), fmt = v.getUint16(e + 2, true);
-    const max = v.getUint32(e + 8, true), off = dataTab + v.getUint32(e + 12, true);
-    let end = keyTab + ko;
-    while (d[end]) end++;
-    const key = new TextDecoder().decode(d.subarray(keyTab + ko, end));
-    if (!(key in SFO)) continue;
-    const value = new TextEncoder().encode(SFO[key] + '\0');
+    const { e, key, fmt, max, off } = entry(i);
+    if (!(key in names)) continue;
+    const value = new TextEncoder().encode(names[key] + '\0');
     if (fmt !== 0x204 || value.length > max) throw new TitleError(`param.sfo: unexpected ${key} entry`);
     const slot = new Uint8Array(max);
     slot.set(value);
