@@ -73,19 +73,27 @@ def patch(elf: bytes, table: dict) -> tuple[bytes, Counter]:
 # The edition is built into the program: IsSoundEdition() is `mov r0, #0; bx lr` in PCSG00947's 1.02 eboot. When it
 # returns 1 the game shows the Rune Pika Sound Edition title (title.ark all_limited), its 30 premium songs and
 # ending_limited.ark. So PCSG00953 must never get PCSG00947's eboot as is.
-SOUND_FLAG = 0x8146c4e8
+SOUND_FLAG = 0x8146c4e8           # in PCSG00947's 1.02 ELF
+SOUND_FLAG_953 = 0x8146c504       # in PCSG00953's own 1.02 ELF (a separate build: addresses differ)
 FLAG_OFF, FLAG_ON = bytes.fromhex('0000a0e31eff2fe1'), bytes.fromhex('0100a0e31eff2fe1')
 
 
-def set_sound_edition(elf: bytes) -> bytes:
-    """PCSG00947's 1.02 ELF -> the Sound Edition's (IsSoundEdition returns 1)."""
+def _at(elf, va, n=8):
     e_phoff, = struct.unpack_from('<I', elf, 28)
     _, off, vaddr, *_ = struct.unpack_from('<8I', elf, e_phoff)
-    o = off + SOUND_FLAG - vaddr
+    return off + va - vaddr
+
+
+def set_sound_edition(elf: bytes) -> bytes:
+    """An eboot for the Sound Edition: PCSG00953's own ELF is checked and kept; PCSG00947's gets the flag set."""
+    o = _at(elf, SOUND_FLAG_953)
     if elf[o:o + 8] == FLAG_ON:
+        print('Sound Edition ELF: IsSoundEdition() already returns 1')
         return elf
+    o = _at(elf, SOUND_FLAG)
     if elf[o:o + 8] != FLAG_OFF:
-        raise ValueError(f'not the PCSG00947 1.02 ELF: {elf[o:o + 8].hex()} at {SOUND_FLAG:#x}')
+        raise ValueError(f'unknown ELF: {elf[o:o + 8].hex()} at {SOUND_FLAG:#x}')
+    print('PCSG00947 ELF: IsSoundEdition() set to return 1')
     return elf[:o] + FLAG_ON + elf[o + 8:]
 
 
@@ -103,7 +111,6 @@ def main():
     elf, used = patch(a.elf.read_bytes(), table)
     if a.title == 'PCSG00953':
         elf = set_sound_edition(elf)
-        print('Sound Edition: IsSoundEdition() returns 1')
     unused = set(table) - set(used)
     if unused:
         print(f'warning: {len(unused)} entries not found in the ELF: {sorted(unused)[:5]}')
