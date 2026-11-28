@@ -7,11 +7,13 @@
              dump/eboot/patch/PCSG00947/eboot.bin.elf, and add the NoNpDrm license
 --dlc        install the 3 DLC (decrypted keys_XX.dat + sce_sys) to ux0/addcont and their licenses to ux0/license
 --original   put the unpatched game files back instead of the patched ones (files the build adds are removed)
---title      PCSG00947 (default) or PCSG00953, the Rune Pika Sound Edition: its own decrypted base game
-             (decrypted/app/PCSG00953, license from dump/app/PCSG00953 or "dump/rune pika edition/PCSG00953"), with
-             the update's patch/ folder of PCSG00953 if decrypted, else PCSG00947's as a stand-in (same data, see
-             CLAUDE.md); its own param.sfo is kept. The patched files are build/rePatch/PCSG00947's.
-Without flags, only the files in build/rePatch/PCSG00947 are copied.
+--title      PCSG00947 (default) or PCSG00953, the Rune Pika Sound Edition: its own decrypted game and update
+             (decrypted/app|patch/PCSG00953; license from its NoNpDrm work.bin in dump/). Without its decrypted
+             update, PCSG00947's patch/ folder stands in. Without its FAGDec ELF, --base keeps the update's own
+             encrypted eboot.bin (Vita3K decrypts it with the license).
+--original-eboot  with the patched files, keep the game's own eboot (data patch only, like a player without
+             FAGDec)
+Without flags, only the files in build/rePatch/<title> are copied.
 """
 import argparse, shutil, sys
 from pathlib import Path
@@ -22,7 +24,10 @@ from fself import make_fself
 
 BUILD_TID = 'PCSG00947'                       # the build and the FAGDec eboot are PCSG00947's
 DEFAULT_UX0 = Path.home() / 'AppData/Roaming/Vita3K/Vita3K/ux0'
-ELF = ROOT / 'dump/eboot/patch' / BUILD_TID / 'eboot.bin.elf'
+
+
+def elf(tid):
+    return ROOT / 'dump/eboot/patch' / tid / 'eboot.bin.elf'
 
 
 def sources(tid):
@@ -36,7 +41,7 @@ def sources(tid):
 
 
 def work_bin(tid):
-    for d in (ROOT / 'dump/app' / tid, ROOT / 'dump/rune pika edition' / tid):
+    for d in (ROOT / 'dump/app' / tid, ROOT / 'dump/rune pika edition' / tid, *(ROOT / 'dump').glob(f'*/app/{tid}')):
         if (d / 'sce_sys/package/work.bin').is_file():
             return d / 'sce_sys/package/work.bin'
     sys.exit(f'no NoNpDrm work.bin for {tid} in dump/')
@@ -56,9 +61,12 @@ def original(dec, rel):
     return None
 
 
-def fself_eboot():
-    # the decrypted eboot.bin is still an encrypted SELF; Vita3K runs the fself made from FAGDec's ELF
-    return make_fself(ELF.read_bytes(), compress=False)
+def fself_eboot(tid):
+    # the decrypted eboot.bin is still an encrypted SELF; Vita3K runs the fself made from FAGDec's ELF, or the
+    # encrypted original (decrypted with the license) when there is no ELF
+    if elf(tid).is_file():
+        return make_fself(elf(tid).read_bytes(), compress=False)
+    return None
 
 
 def install_license(ux0, tid, rif):
@@ -75,6 +83,7 @@ def main():
     ap.add_argument('--base', action='store_true')
     ap.add_argument('--dlc', action='store_true')
     ap.add_argument('--original', action='store_true')
+    ap.add_argument('--original-eboot', action='store_true')
     a = ap.parse_args()
     tid = a.title
     app = a.ux0 / 'app' / tid
@@ -83,7 +92,8 @@ def main():
         for src, sub in reversed(dec):
             print(f'copying {src / (sub or "")} -> {app / (sub or "")}')
             shutil.copytree(src / (sub or ''), app / (sub or ''), dirs_exist_ok=True)
-        (app / 'eboot.bin').write_bytes(fself_eboot())
+        if (eb := fself_eboot(tid)) is not None:
+            (app / 'eboot.bin').write_bytes(eb)
         # the game's sce_module/*.suprx stay NPDRM-encrypted; Vita3K decrypts them with the NoNpDrm license
         install_license(a.ux0, tid, work_bin(tid))
     if a.dlc:
@@ -93,17 +103,18 @@ def main():
             shutil.copytree(d, dst, dirs_exist_ok=True)
             for rif in (ROOT / 'dump/license' / tid / d.name).glob('*.rif'):
                 install_license(a.ux0, tid, rif)
-    patched = ROOT / 'build/rePatch' / BUILD_TID
+    patched = ROOT / 'build/rePatch' / tid
     files = sorted(p for p in patched.rglob('*') if p.is_file()) if patched.is_dir() else []
     for f in files:
         rel = f.relative_to(patched)
         dst = app / rel
-        if not a.original:
+        restore = a.original or (a.original_eboot and rel.as_posix() == 'eboot.bin')
+        if not restore:
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(f, dst)
             print(f'patched {rel}')
-        elif rel.as_posix() == 'eboot.bin':
-            dst.write_bytes(fself_eboot())
+        elif rel.as_posix() == 'eboot.bin' and (eb := fself_eboot(tid)) is not None:
+            dst.write_bytes(eb)
             print(f'restored {rel}')
         elif (src := original(dec, rel)) is not None:
             shutil.copyfile(src, dst)

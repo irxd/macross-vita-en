@@ -4,22 +4,29 @@ Usage (from the repo root):
     python -P scripts/make_release.py <version>          e.g.  python -P scripts/make_release.py 0.1.0
     python -P scripts/make_release.py <version> --no-build   package the current build/ without rebuilding
 
-Needs xdelta3 (tools/bin/xdelta3.exe, D:/Personal/shin-gundam-musou-en/tools/bin/xdelta3.exe, or on PATH) and:
-    decrypted/app/PCSG00947/     game 1.00 (scripts/decrypt_vita.ps1), read by the build
-    decrypted/patch/PCSG00947/   update 1.02: its patch/data/{pack.idx,data.apk,data_rom.apk} are the patch sources
-    dump/eboot/patch/PCSG00947/  eboot.bin.elf + self_auth.bin of update 1.02 (FAGDec), for tools/build_eboot.py
+Needs xdelta3 (tools/bin/xdelta3.exe, D:/Personal/shin-gundam-musou-en/tools/bin/xdelta3.exe, or on PATH) and, per
+edition (PCSG00947 standard, PCSG00953 Rune Pika Sound Edition; an edition whose files are missing is skipped):
+    decrypted/app/<title>/     game 1.00 (scripts/decrypt_vita.ps1), read by the build
+    decrypted/patch/<title>/   update 1.02: its patch/data/{pack.idx,data.apk,data_rom.apk} are the patch sources
+    dump/eboot/patch/<title>/  eboot.bin.elf + self_auth.bin of update 1.02 (FAGDec), for tools/build_eboot.py
 
-Steps: clean build/rePatch/PCSG00947, run tools/build_patch.py (text, font, images into the update's pack set) and
-tools/build_eboot.py, then make one xdelta patch per changed file against its 1.02 original (round-trip checked).
-The eboot patch goes from FAGDec's eboot.bin.elf (origin "eboot") to the fself rePatch loads.
+The two editions' updates differ (compiled shaders, the Sound Edition's premium song bank), so each gets its own
+patches against its own files. The edition is also built into the eboot (tools/build_eboot.py), so each eboot patch
+starts from that edition's own FAGDec ELF. Without PCSG00953's ELF, the Sound Edition gets the data patches only;
+build/rePatch/PCSG00953/eboot.bin is then made from PCSG00947's ELF with the edition flag set, for local tests only.
+
+Steps per edition: clean build/rePatch/<title>, run tools/build_patch.py (text, font, images into the update's pack
+set) and tools/build_eboot.py, then make one xdelta patch per changed file against its 1.02 original (round-trip
+checked). The eboot patch goes from FAGDec's eboot.bin.elf (origin "eboot") to the fself rePatch loads.
 
 Output:
     release/macross-delta-scramble-en-<version>/        patches/ + manifest.json + checksums.txt + tools/
     release/macross-delta-scramble-en-<version>.zip     the same, zipped: this is what gets published
     release/macross-delta-scramble-en-<version>-rePatch-LOCAL-ONLY.zip
-                                                        the patched rePatch folder, for your own testing.
-                                                        It holds game data: never publish it.
+                                                        the patched rePatch folders, for your own testing.
+                                                        They hold game data: never publish it.
     docs/patcher/patches/                               patches + manifest.json for the web patcher
+Patch files of the standard edition sit at patches/<path>.xdelta, the Sound Edition's at patches/PCSG00953/<path>.
 """
 import argparse
 import hashlib
@@ -31,15 +38,24 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TID = 'PCSG00947'
-BUILD = ROOT / 'build/rePatch' / TID
-SOUND = ROOT / 'build/rePatch/PCSG00953'      # Rune Pika Sound Edition: same data, its own eboot flag
-EDITIONS = ['PCSG00947', 'PCSG00953']         # one update 1.02 data set for both editions
-ORIG = [('patch', ROOT / 'decrypted/patch' / TID), ('app', ROOT / 'decrypted/app' / TID)]   # 1.02 first
-EBOOT_ELF = ROOT / 'dump/eboot/patch' / TID / 'eboot.bin.elf'     # FAGDec output of the 1.02 eboot
+EDITIONS = ['PCSG00947', 'PCSG00953']         # standard, Rune Pika Sound Edition
+TID = EDITIONS[0]
 WEB = ROOT / 'docs/patcher/patches'
 NAME = 'macross-delta-scramble-en'
 PLAYER_TOOLS = [ROOT / 'scripts/apply_patches.py', ROOT / 'tools/rename_title.py', ROOT / 'tools/build_sfo.py']
+
+
+def build_dir(tid):
+    return ROOT / 'build/rePatch' / tid
+
+
+def elf(tid):
+    return ROOT / 'dump/eboot/patch' / tid / 'eboot.bin.elf'      # FAGDec output of the 1.02 eboot
+
+
+def has_game(tid):
+    return (ROOT / 'decrypted/patch' / tid / 'patch/data/pack.idx').is_file() and \
+        (ROOT / 'decrypted/app' / tid / 'data/pack.idx').is_file()
 
 
 def run(*args):
@@ -66,13 +82,14 @@ def find_xdelta():
     sys.exit('xdelta3 not found: put xdelta3.exe in tools/bin/ or on PATH')
 
 
-def original(rel):
+def original(tid, rel):
+    """(origin, file) the patched file is made from; None for a local-only file (an eboot without its ELF)."""
     if rel == 'eboot.bin':          # the player gives FAGDec's decrypted ELF, not the encrypted SELF
-        return 'eboot', EBOOT_ELF
-    for origin, d in ORIG:
+        return ('eboot', elf(tid)) if elf(tid).is_file() else None
+    for origin, d in (('patch', ROOT / 'decrypted/patch' / tid), ('app', ROOT / 'decrypted/app' / tid)):
         if (d / rel).is_file():
             return origin, d / rel
-    raise FileNotFoundError(f'no original for {rel} in decrypted/patch or decrypted/app')
+    raise FileNotFoundError(f'no original for {rel} in decrypted/patch/{tid} or decrypted/app/{tid}')
 
 
 def zip_dir(src, zpath, arc_root):
@@ -82,32 +99,34 @@ def zip_dir(src, zpath, arc_root):
                 z.write(p, p.relative_to(arc_root))
 
 
+def build(tid):
+    out = build_dir(tid)
+    if out.exists():
+        shutil.rmtree(out)
+    run(sys.executable, '-P', '-X', 'utf8', ROOT / 'tools/build_patch.py', '--title', tid)
+    src = elf(tid) if elf(tid).is_file() else elf(TID)     # Sound Edition without its ELF: local test eboot
+    if src.is_file():
+        run(sys.executable, '-P', ROOT / 'tools/build_eboot.py', '--elf', src, '--title', tid, '--out', out)
+    else:
+        print(f'skipping the eboot: {elf(tid)} not found')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('version')
     ap.add_argument('--no-build', action='store_true', help='package build/ as it is')
     a = ap.parse_args()
     xdelta = find_xdelta()
+    titles = [t for t in EDITIONS if has_game(t)]
+    for t in set(EDITIONS) - set(titles):
+        print(f'skipping {t}: decrypted game or update not found')
+    if TID not in titles:
+        sys.exit(f'{TID} is needed')
 
     # 1. build from the pristine game files
     if not a.no_build:
-        if BUILD.exists():
-            shutil.rmtree(BUILD)
-        run(sys.executable, '-P', '-X', 'utf8', ROOT / 'tools/build_patch.py')
-        if EBOOT_ELF.is_file():
-            run(sys.executable, '-P', ROOT / 'tools/build_eboot.py', '--elf', EBOOT_ELF, '--out', BUILD)
-        else:
-            print(f'skipping the eboot: {EBOOT_ELF} not found')
-        # local test copy for the Rune Pika Sound Edition: same data, eboot with IsSoundEdition() = 1
-        if SOUND.exists():
-            shutil.rmtree(SOUND)
-        shutil.copytree(BUILD / 'patch', SOUND / 'patch')
-        if EBOOT_ELF.is_file():
-            run(sys.executable, '-P', ROOT / 'tools/build_eboot.py', '--elf', EBOOT_ELF, '--title', 'PCSG00953',
-                '--out', SOUND)
-    files = sorted(p for p in BUILD.rglob('*') if p.is_file())
-    if not files:
-        sys.exit(f'nothing built in {BUILD}')
+        for t in titles:
+            build(t)
 
     # 2. xdelta: original -> patched, one patch per changed file
     out = ROOT / 'release' / f'{NAME}-{a.version}'
@@ -115,33 +134,42 @@ def main():
         shutil.rmtree(out)
     (out / 'patches').mkdir(parents=True)
     lines, manifest, skipped = [], [], []
-    for dst in files:
-        rel = dst.relative_to(BUILD).as_posix()
-        origin, src = original(rel)
-        src_sha, dst_sha = sha1(src), sha1(dst)
-        if src_sha == dst_sha:
-            skipped.append(rel)
-            continue
-        patch = out / 'patches' / (rel + '.xdelta')
-        patch.parent.mkdir(parents=True, exist_ok=True)
-        # -S none: no secondary (LZMA) compression and -A: no app header, so the web patcher's small VCDIFF
-        # decoder (docs/patcher/vcdiff.js) reads the same files that desktop xdelta tools apply
-        # -B: a source window as big as the original (data_rom.apk is ~90 MB, more than the 64 MB default), so
-        # the unchanged part is matched as one long copy and the patch holds only the appended files
-        srcwin = max(1 << 24, 1 << (src.stat().st_size - 1).bit_length())
-        run(xdelta, '-e', '-9', '-S', 'none', '-A', '-B', srcwin, '-f', '-s', src, dst, patch)
-        check = out / 'verify.tmp'      # round trip: the patch must recreate our file exactly
-        run(xdelta, '-d', '-f', '-s', src, patch, check)
-        ok = sha1(check) == dst_sha
-        check.unlink()
-        assert ok, f'{rel}: applying the patch does not reproduce {dst}'
-        target = f'rePatch/{TID}/{rel}'
-        lines.append(f'{rel}  [{origin}] {src_sha} -> ux0:{target} {dst_sha}')
-        # the eboot fits PCSG00947 only: the Sound Edition's has IsSoundEdition() = 1 (tools/build_eboot.py)
-        manifest.append({'patch': rel + '.xdelta', 'titleIds': [TID] if origin == 'eboot' else EDITIONS,
-                         'source': {'path': src.name if origin == 'eboot' else rel, 'origin': origin, 'size': src.stat().st_size, 'sha1': src_sha},
-                         'target': {'path': target, 'size': dst.stat().st_size, 'sha1': dst_sha}})
-    man = {'version': a.version, 'titleId': TID, 'titleIds': EDITIONS, 'gameVersion': '1.02', 'files': manifest}
+    for t in titles:
+        files = sorted(p for p in build_dir(t).rglob('*') if p.is_file())
+        if not files:
+            sys.exit(f'nothing built in {build_dir(t)}')
+        for dst in files:
+            rel = dst.relative_to(build_dir(t)).as_posix()
+            org = original(t, rel)
+            if org is None:
+                skipped.append(f'{t}/{rel} (local test only: no {t} FAGDec ELF)')
+                continue
+            origin, src = org
+            src_sha, dst_sha = sha1(src), sha1(dst)
+            if src_sha == dst_sha:
+                skipped.append(f'{t}/{rel}')
+                continue
+            name = rel + '.xdelta' if t == TID else f'{t}/{rel}.xdelta'
+            patch = out / 'patches' / name
+            patch.parent.mkdir(parents=True, exist_ok=True)
+            # -S none: no secondary (LZMA) compression and -A: no app header, so the web patcher's small VCDIFF
+            # decoder (docs/patcher/vcdiff.js) reads the same files that desktop xdelta tools apply
+            # -B: a source window as big as the original (data_rom.apk is ~90 MB, more than the 64 MB default), so
+            # the unchanged part is matched as one long copy and the patch holds only the appended files
+            srcwin = max(1 << 24, 1 << (src.stat().st_size - 1).bit_length())
+            run(xdelta, '-e', '-9', '-S', 'none', '-A', '-B', srcwin, '-f', '-s', src, dst, patch)
+            check = out / 'verify.tmp'      # round trip: the patch must recreate our file exactly
+            run(xdelta, '-d', '-f', '-s', src, patch, check)
+            ok = sha1(check) == dst_sha
+            check.unlink()
+            assert ok, f'{rel}: applying the patch does not reproduce {dst}'
+            target = f'rePatch/{t}/{rel}'
+            lines.append(f'{rel}  [{t} {origin}] {src_sha} -> ux0:{target} {dst_sha}')
+            manifest.append({'patch': name, 'titleIds': [t],
+                             'source': {'path': src.name if origin == 'eboot' else rel, 'origin': origin,
+                                        'size': src.stat().st_size, 'sha1': src_sha},
+                             'target': {'path': target, 'size': dst.stat().st_size, 'sha1': dst_sha}})
+    man = {'version': a.version, 'titleId': TID, 'titleIds': titles, 'gameVersion': '1.02', 'files': manifest}
     (out / 'patches/manifest.json').write_text(json.dumps(man, indent=1) + '\n', encoding='utf-8')
     (out / 'checksums.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     (out / 'tools').mkdir()
@@ -158,12 +186,12 @@ def main():
     zpath = out.parent / (out.name + '.zip')
     zip_dir(out, zpath, out.parent)
     local = out.parent / f'{out.name}-rePatch-LOCAL-ONLY.zip'
-    zip_dir(BUILD.parent, local, BUILD.parent.parent)   # rePatch/PCSG00947/..., rePatch/PCSG00953/...
+    zip_dir(ROOT / 'build/rePatch', local, ROOT / 'build')     # rePatch/<title>/...
 
     psize = sum(p.stat().st_size for p in (out / 'patches').rglob('*.xdelta'))
-    print(f'\n{len(manifest)} patches ({psize:,} bytes), {len(skipped)} unchanged files skipped')
+    print(f'\n{len(manifest)} patches ({psize:,} bytes) for {", ".join(titles)}, {len(skipped)} files skipped')
     for s in skipped:
-        print('  unchanged:', s)
+        print('  skipped:', s)
     print(f'wrote {zpath} ({zpath.stat().st_size:,} bytes)')
     print(f'wrote {local} ({local.stat().st_size:,} bytes)  <- game data, for local testing only')
     print(f'web patcher files in {WEB.relative_to(ROOT)}')

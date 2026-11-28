@@ -204,44 +204,46 @@ def main():
                     help='edition: PCSG00947 (standard) or PCSG00953 (Rune Pika Sound Edition); '
                          'default: the title ID in the folder path, else PCSG00947')
     a = ap.parse_args()
-    tid = a.title or next((m.group().upper() for f in a.folders
-                           for m in [re.search(r'PCSG00(947|953)', str(f.resolve()), re.I)] if m), 'PCSG00947')
-    print(f'edition: {tid} ({EDITIONS[tid]}); output: rePatch/{tid}/')
     here = Path(__file__).resolve().parent
     pdir = a.patches or next((p for p in (here / 'patches', here.parent / 'patches') if (p / 'manifest.json').exists()),
                              None)
     if not pdir:
         sys.exit('patches/manifest.json not found next to this script; use --patches')
     man = json.loads((pdir / 'manifest.json').read_text(encoding='utf-8'))
-    bad, skipped_eboot = 0, False
-    for i, e in enumerate(man['files'], 1):
+
+    def find(e):
         rel, want = e['source']['path'], e['source']['sha1']
-        if tid not in e.get('titleIds', [tid]):
-            # PCSG00947's eboot would turn the Sound Edition into the standard edition (its edition flag is built in)
-            print(f'[{i}/{len(man["files"])}] skipped {rel}: not for {tid} in this patch version')
-            continue
-        src = None
         for folder in a.folders:
             if folder.is_file():        # a file given directly (eboot.bin.elf)
                 if (folder.name.lower() == rel.lower() and folder.stat().st_size == e['source']['size']
                         and sha1(folder) == want):
-                    src = folder
-                    break
+                    return folder
                 continue
             parts = rel.split('/')      # patch/data/pack.idx, data/pack.idx or pack.idx inside the folder
             for cand in (folder.joinpath(*parts[k:]) for k in range(len(parts))):
                 if cand.is_file() and cand.stat().st_size == e['source']['size'] and sha1(cand) == want:
-                    src = cand
-                    break
-            if src:
-                break
+                    return cand
+        return None
+
+    # edition: --title, else the edition whose update pack.idx is there, else the title ID in a folder path
+    tid = a.title or next((t for e in man['files'] if e['source']['path'].endswith('pack.idx') and find(e)
+                           for t in e.get('titleIds', ['PCSG00947'])), None)
+    tid = tid or next((m.group().upper() for f in a.folders
+                       for m in [re.search(r'PCSG00(947|953)', str(f.resolve()), re.I)] if m), 'PCSG00947')
+    print(f'edition: {tid} ({EDITIONS[tid]}); output: rePatch/{tid}/')
+    bad, skipped_eboot = 0, False
+    # the other edition's patches don't fit: its files differ, and its eboot has the other edition flag built in
+    mine = [e for e in man['files'] if tid in e.get('titleIds', [tid])]
+    for i, e in enumerate(mine, 1):
+        rel, want = e['source']['path'], e['source']['sha1']
+        src = find(e)
         if not src and e['source']['origin'] == 'eboot':
             skipped_eboot = True
-            print(f'[{i}/{len(man["files"])}] skipped eboot.bin (optional: add the 1.02 eboot.bin.elf from FAGDec, '
+            print(f'[{i}/{len(mine)}] skipped eboot.bin (optional: add the 1.02 eboot.bin.elf from FAGDec, '
                   f'SHA-1 {want}, for the English pause menu and a few labels)')
             continue
         if not src:
-            print(f'[{i}/{len(man["files"])}] MISSING {rel} (need the decrypted '
+            print(f'[{i}/{len(mine)}] MISSING {rel} (need the decrypted '
                   f'{"update 1.02" if e["source"]["origin"] == "patch" else "game"} file, SHA-1 {want})')
             bad += 1
             continue
@@ -254,11 +256,11 @@ def main():
             if sha1(dst) != e['target']['sha1']:
                 raise PatchError('patched file has the wrong checksum')
         except PatchError as err:
-            print(f'[{i}/{len(man["files"])}] FAILED {rel}: {err}')
+            print(f'[{i}/{len(mine)}] FAILED {rel}: {err}')
             dst.unlink(missing_ok=True)
             bad += 1
             continue
-        print(f'[{i}/{len(man["files"])}] ok {target}')
+        print(f'[{i}/{len(mine)}] ok {target}')
     if bad:
         sys.exit(f'{bad} file(s) not patched, see above')
     print(f'done: copy {a.out / "rePatch"} to ux0: on your Vita')
