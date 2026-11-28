@@ -5,8 +5,9 @@ Usage: rename_title.py <app.db | param.sfo> [--restore]
 Real Vita: the home screen and LiveArea take the name from the system's app database, ur0:shell/db/app.db,
 which is filled in when the game is installed (param.sfo is not read again, and rePatch does not apply to
 the system software). Copy app.db to the PC, run this on it, copy it back and restart the Vita.
-Changed: the tbl_appinfo rows and tbl_appinfo_icon.title of PCSG00947 that still hold the Japanese title
-(マクロスΔスクランブル) or short title (マクロスΔ + line break + スクランブル). Nothing else in the database is touched.
+Changed: the tbl_appinfo rows and tbl_appinfo_icon.title of PCSG00947 (and of the Rune Pika Sound Edition,
+PCSG00953) that still hold the Japanese title (マクロスΔスクランブル...) or short title (マクロスΔ + line break +
+スクランブル). Nothing else in the database is touched.
 
 A param.sfo (sce_sys/param.sfo) is also accepted: its TITLE/STITLE fields are changed.
 
@@ -21,9 +22,20 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from build_sfo import set_strings, VALUES, TITLE, STITLE
 
-TITLE_ID = 'PCSG00947'
+TITLE_IDS = ('PCSG00947', 'PCSG00953')     # standard edition, Rune Pika Sound Edition
+TITLE_ID = ' / '.join(TITLE_IDS)
+EN_SOUND = 'Macross Delta Scramble Rune Pika Sound Edition'
 # the short title has a line break in param.sfo; also accept it stored with a space instead
 JA = {'マクロスΔスクランブル': TITLE, 'マクロスΔ\nスクランブル': STITLE, 'マクロスΔ スクランブル': STITLE}
+
+
+def other(ja):
+    """English for another Japanese name of the game (the Sound Edition's), or None."""
+    if not isinstance(ja, str) or not ja.startswith('マクロスΔ'):
+        return None
+    if '\n' in ja:
+        return STITLE
+    return EN_SOUND if 'ルンピカ' in ja else TITLE
 
 
 def rename_db(path):
@@ -31,11 +43,18 @@ def rename_db(path):
     n = 0
     try:
         with db:
-            for old, new in JA.items():
-                n += db.execute('UPDATE tbl_appinfo SET val=? WHERE titleId=? AND val=?',
-                                (new, TITLE_ID, old)).rowcount
-                n += db.execute('UPDATE tbl_appinfo_icon SET title=? WHERE titleId=? AND title=?',
-                                (new, TITLE_ID, old)).rowcount
+            names = dict(JA)
+            for tid in TITLE_IDS:
+                for sql in ('SELECT val FROM tbl_appinfo WHERE titleId=?', 'SELECT title FROM tbl_appinfo_icon WHERE titleId=?'):
+                    for (v,) in db.execute(sql, (tid,)):
+                        if v not in names and other(v):
+                            names[v] = other(v)
+            for tid in TITLE_IDS:
+                for old, new in names.items():
+                    n += db.execute('UPDATE tbl_appinfo SET val=? WHERE titleId=? AND val=?',
+                                    (new, tid, old)).rowcount
+                    n += db.execute('UPDATE tbl_appinfo_icon SET title=? WHERE titleId=? AND title=?',
+                                    (new, tid, old)).rowcount
         ok = db.execute('pragma integrity_check').fetchone()[0]
     finally:
         db.close()

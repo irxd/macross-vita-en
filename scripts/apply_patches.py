@@ -15,14 +15,21 @@ those stay Japanese and everything else is patched as usual.
 Output: <out>/rePatch/PCSG00947/... (default out: the current folder). Copy that rePatch folder to ux0: on the
 Vita (needs the rePatch plugin).
 
+Rune Pika Sound Edition (PCSG00953): same patch, output in rePatch/PCSG00953/. The edition is taken from the
+folder path (ux0:patch/PCSG00953 copied as is); else pass --title PCSG00953.
+
 The patches and manifest.json are read from the patches/ folder next to this script (or ../patches).
 The VCDIFF decoder below handles what `xdelta3 -e -S none -A` writes (same as the web patcher).
 """
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
+
+# both editions share the update 1.02 data, so the same patch fits; only the rePatch folder differs
+EDITIONS = {'PCSG00947': 'standard edition', 'PCSG00953': 'Rune Pika Sound Edition'}
 
 VCD_SOURCE, VCD_TARGET, VCD_ADLER32 = 1, 2, 4
 NOOP, ADD, RUN, COPY = 0, 1, 2, 3
@@ -193,7 +200,13 @@ def main():
                     help='decrypted update 1.02 folder, and optionally eboot.bin.elf (FAGDec)')
     ap.add_argument('--out', type=Path, default=Path('.'))
     ap.add_argument('--patches', type=Path, help='folder with manifest.json (default: patches/ next to this script)')
+    ap.add_argument('--title', choices=sorted(EDITIONS), type=str.upper,
+                    help='edition: PCSG00947 (standard) or PCSG00953 (Rune Pika Sound Edition); '
+                         'default: the title ID in the folder path, else PCSG00947')
     a = ap.parse_args()
+    tid = a.title or next((m.group().upper() for f in a.folders
+                           for m in [re.search(r'PCSG00(947|953)', str(f.resolve()), re.I)] if m), 'PCSG00947')
+    print(f'edition: {tid} ({EDITIONS[tid]}); output: rePatch/{tid}/')
     here = Path(__file__).resolve().parent
     pdir = a.patches or next((p for p in (here / 'patches', here.parent / 'patches') if (p / 'manifest.json').exists()),
                              None)
@@ -228,7 +241,8 @@ def main():
                   f'{"update 1.02" if e["source"]["origin"] == "patch" else "game"} file, SHA-1 {want})')
             bad += 1
             continue
-        dst = a.out / e['target']['path']
+        target = re.sub(r'^rePatch/PCSG\d{5}/', f'rePatch/{tid}/', e['target']['path'])
+        dst = a.out / target
         dst.parent.mkdir(parents=True, exist_ok=True)
         try:
             with open(src, 'rb') as sf, open(dst, 'wb') as of:
@@ -240,7 +254,7 @@ def main():
             dst.unlink(missing_ok=True)
             bad += 1
             continue
-        print(f'[{i}/{len(man["files"])}] ok {e["target"]["path"]}')
+        print(f'[{i}/{len(man["files"])}] ok {target}')
     if bad:
         sys.exit(f'{bad} file(s) not patched, see above')
     print(f'done: copy {a.out / "rePatch"} to ux0: on your Vita')

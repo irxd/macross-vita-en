@@ -131,7 +131,8 @@ def main():
         manifest.append({'patch': rel + '.xdelta',
                          'source': {'path': src.name if origin == 'eboot' else rel, 'origin': origin, 'size': src.stat().st_size, 'sha1': src_sha},
                          'target': {'path': target, 'size': dst.stat().st_size, 'sha1': dst_sha}})
-    man = {'version': a.version, 'titleId': TID, 'gameVersion': '1.02', 'files': manifest}
+    man = {'version': a.version, 'titleId': TID, 'titleIds': ['PCSG00947', 'PCSG00953'],  # same data, both editions
+           'gameVersion': '1.02', 'files': manifest}
     (out / 'patches/manifest.json').write_text(json.dumps(man, indent=1) + '\n', encoding='utf-8')
     (out / 'checksums.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     (out / 'tools').mkdir()
