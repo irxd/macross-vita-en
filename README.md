@@ -8,8 +8,8 @@ There is no official English release of this game, so everything is a new transl
 established English romanization of the *Macross Delta* anime (Hayate Immelmann, Freyja Wion, Walküre, Delta
 Flight, Aerial Knights, VF-31 Siegfried, ...).
 
-> **Status: v0.1.0, first test release.** The game text and the menu, HUD and operator-screen images are
-> translated. Some lines may overflow their box.
+> **Status: v0.2.0, test release.** The game text and the menu, HUD and operator-screen images are translated,
+> for both the standard edition and the Rune Pika Sound Edition. Some lines may overflow their box.
 >
 > **The patch requires update 1.02.** Patch it in your browser with the
 > [web patcher](https://irxd.github.io/macross-vita-en/) or download the patch files from the
@@ -184,7 +184,7 @@ See [CLAUDE.md](CLAUDE.md) for the local data layout and [PLAN.md](PLAN.md) for 
 ```
 python -P -X utf8 tools/build_patch.py    # text, font, images -> build/rePatch/PCSG00947/patch/data/
 python -P tools/build_eboot.py            # eboot strings (text/eboot.json) -> build/rePatch/PCSG00947/eboot.bin
-python -P scripts/make_release.py 0.1.0   # both, then xdelta patches -> release/ and docs/patcher/patches/
+python -P scripts/make_release.py 0.2.0   # both, then xdelta patches -> release/ and docs/patcher/patches/
 ```
 
 `make_release.py` needs `xdelta3`, the decrypted game and update (`scripts/decrypt_vita.ps1`) and FAGDec's 1.02
