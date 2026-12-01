@@ -1,6 +1,6 @@
 # Plan: Macross Delta Scramble English patch
 
-Status: **v0.2.2, test release** (2026-12-01). The full pipeline works: `tools/build_patch.py` writes
+Status: **v0.2.3, test release** (2026-12-02). The full pipeline works: `tools/build_patch.py` writes
 patched update archives with English text and smaller Latin glyphs, for both editions (PCSG00947, PCSG00953). All game text is translated (2,068 strings; common, menu, item,
 result, system, mission, skill, story...). Menu, hangar, shop, options, result, HUD and operator textures are English. Eboot strings and the release
 pipeline (xdelta, web patcher, README) are done; both editions tested on a real Vita. Next: play-through review.
@@ -171,6 +171,11 @@ Facts from research:
       make_release) fails the release if any unchanged game file would be in a patch. 8 patches, 12.6 MB
 - [x] v0.2.2 (2026-12-01): the Sound Edition logo strip (ルンピカ♪サウンドエディション in `title/logo.gxt`) is
       kept in Japanese (user's choice, like the main logo): the English strip edit was removed
+- [x] v0.2.3 (2026-12-02): the Sound Edition's DLC (8 Extra missions, paid songs) disappeared with the patched
+      eboot (Reddit report): the fake-signed SELF had an empty NPDRM info block, and without the content ID the
+      system looks for DLC under PCSG00953 instead of PCSG00947 (param.sfo INSTALL_DIR_ADDCONT). build_eboot
+      now copies the block from the update's official eboot.bin (tested on hardware). A ux0:reAddcont/PCSG00953
+      folder hides the DLC too
 - [ ] Publish: `git add -f docs/patcher/patches`, GitHub repo + Pages (`irxd/macross-vita-en`), release zip
 - [x] Hardware test: the rePatch build (data + eboot) boots and runs on a real Vita (2026-11-21)
 - [x] Hardware test, Rune Pika Sound Edition (PCSG00953): its rePatch build (data + its own eboot) runs on a real

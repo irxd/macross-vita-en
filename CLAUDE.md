@@ -82,7 +82,7 @@ python -P -X utf8 tools/build_text.py stats     # translated/missing per table, 
 python -P -X utf8 tools/build_images.py --preview <dir>     # texture edits as PNG
 python -P -X utf8 tools/build_patch.py          # -> build/rePatch/PCSG00947/patch/data/{pack.idx,data.apk,data_rom.apk}
 python -P -X utf8 tools/build_eboot.py          # text/eboot.json -> build/rePatch/PCSG00947/eboot.bin (fself)
-python -P -X utf8 scripts/make_release.py 0.2.2  # all builds + xdelta patches -> release/, docs/patcher/patches/
+python -P -X utf8 scripts/make_release.py 0.2.3  # all builds + xdelta patches -> release/, docs/patcher/patches/
 python -P scripts/vita3k_install.py             # copy the build into Vita3K (--base --dlc first time, --original undo)
 powershell -ExecutionPolicy Bypass -File scripts\vita3k_drive.ps1 -Exe C:\Users\krism\Downloads\Vita\vita3k\Vita3K.exe -Out <prefix> -Steps "w58 k:C w8 ..."
 ```
