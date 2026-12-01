@@ -11,8 +11,8 @@ The text GOPs are written to every place the game can read them from:
 - the update's TOC (data_rom.apk): all 28 tables (the update only had 8; the rest are added to its tree)
 - the update's `resident` bundle (data.apk): all 28 tables (with the fonts)
 - fonts: smaller Latin glyphs (font.py) in the update's `resident` bundle
-- the base game's `systext` (gop_text_system) and `battle_text_gop` (gop_text_battle) bundles, which the update
-  doesn't have: they are added to the update's data.apk
+- the base game's bundles the update doesn't have (`hud`, `systext`): only their changed files are added to the
+  update's data.apk (the untouched ones stay in the base game, so no unchanged game data is in the patch)
 """
 import sys
 from pathlib import Path
@@ -33,6 +33,12 @@ def paths(tid):
     """(base game data, update data, output) folders of a title."""
     return (ROOT / 'decrypted/app' / tid / 'data', ROOT / 'decrypted/patch' / tid / 'patch/data',
             ROOT / 'build/rePatch' / tid / 'patch/data')
+
+
+def really_changed(sp, changed):
+    """{path: bytes} of a bundle's files whose content we really change: an unchanged file stays as it is (no
+    recompressed copy of game data in the patch)."""
+    return {e.path: changed[e.path] for e in sp.files if e.path in changed and changed[e.path] != sp.read(e)}
 
 
 def main(argv):
@@ -62,21 +68,33 @@ def main(argv):
         images.update(build_ending.build())
     for path, data in images.items():
         toc[path] = data
+    # a file that comes out unchanged is left out: the patch must not carry copies of game data
+    base_files = {e.path: e for e in base.files}
+
+    def original(path):
+        if path in upd_files:
+            return upd.read(upd_files[path])
+        return base.read(base_files[path]) if path in base_files else None
+    same = sorted(p for p, d in toc.items() if d == original(p))
+    for p in same:
+        del toc[p]
+    if same:
+        print('unchanged, left out:', ', '.join(p.rsplit('/', 1)[-1] for p in same))
     changed = dict(toc)
     changed.update(font.patched_files())        # smaller Latin glyphs (only in `resident`)
     upd_bundles = {n for n, pack, _, _ in upd.subpacks if upd.pack_file(pack).name == 'data.apk'}
     bundles, base_bundles = {}, {}
     for name in sorted(upd_bundles):
         sp = upd.read_subpack(name)
-        repl = {e.path: changed[e.path] for e in sp.files if e.path in changed}
+        repl = really_changed(sp, changed)
         if repl:
             bundles[name] = repl
     for name, pack, _, _ in base.subpacks:
         if name in upd_bundles or base.pack_file(pack).name != 'data.apk':
             continue
         sp = base.read_subpack(name)
-        repl = {e.path: changed[e.path] for e in sp.files if e.path in changed}
-        if repl:
+        repl = really_changed(sp, changed)
+        if repl:                                # only the changed files go in (apkbuild: only_replaced)
             base_bundles[name] = (sp, repl)
     print('bundles:', ', '.join(sorted(bundles)), '| added from the base game:', ', '.join(sorted(base_bundles)))
 

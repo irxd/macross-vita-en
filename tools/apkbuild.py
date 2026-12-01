@@ -147,26 +147,29 @@ def compress(data):
     return zlib.compress(data, 9)
 
 
-def build_subpack(sp, replace=None):
+def build_subpack(sp, replace=None, only_replaced=False):
     """Rebuild a PACKFSHD bundle (apk.SubPack). replace: {path: new uncompressed bytes}. Header: u32 0x10000,
     u32 0x20, u32 count, u32 0x20, u32 offset of the GENEEOF chunk, 3 x u32 0. Files follow GENEEOF in index
-    order, 16-byte aligned, zlib unless stored in the original."""
+    order, 16-byte aligned, zlib unless stored in the original.
+    only_replaced: keep only the replaced files (a base-game bundle added to the update: the untouched files stay
+    in the base game, so the patch carries no unchanged game data)."""
     replace = replace or {}
+    files = [e for e in sp.files if e.path in replace] if only_replaced else sp.files
     blobs = []
-    for e in sp.files:
+    for e in files:
         if e.path in replace:
             raw = replace[e.path]
             blobs.append((compress(raw) if e.zsize else raw, len(raw), bool(e.zsize)))
         else:
             blobs.append((sp.data[e.offset:e.offset + (e.zsize or e.size)], e.size, bool(e.zsize)))
-    n = len(sp.files)
+    n = len(files)
     head_len = 16 + 16 + 0x20 + 0x20 * n
     head_len += -head_len % 16
     strtab = chunk(b'GENESTRT', build_strtab(sp.names, False, False))
     eof_at = head_len + len(strtab)
     data_at = eof_at + 16
     entries, pos = [], data_at
-    for e, (blob, size, z) in zip(sp.files, blobs):
+    for e, (blob, size, z) in zip(files, blobs):
         entries.append(struct.pack('<IIQQQ', sp.names.index(e.path), e.pack, pos, size, len(blob) if z else 0))
         pos += len(blob) + (-len(blob) % 16)
     hd = struct.pack('<8I', 0x10000, 0x20, n, 0x20, eof_at, 0, 0, 0) + b''.join(entries)
@@ -263,7 +266,7 @@ def write_update(src_dir, out_dir, files=None, bundles=None, base_bundles=None):
             fh.seek(e[2])
             new_bundles[name] = build_subpack(SubPack(fh.read(e[3])), repl)
     for name, (sp, repl) in base_bundles.items():
-        new_bundles[name] = build_subpack(sp, repl)
+        new_bundles[name] = build_subpack(sp, repl, only_replaced=True)
     bnames = list(dat.names)
     fsls = {dat.names[f[0]]: list(f) for f in dat.fsls}
     pos = dat_size + (-dat_size % BUNDLE_ALIGN)
