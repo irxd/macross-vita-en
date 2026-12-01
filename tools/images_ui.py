@@ -377,42 +377,7 @@ def title_copyrights():
                   ((0, 37, 384, 55), '© 2009,2011 BIGWEST/MACROSS F THE MOVIE PROJECT', st, None))
 
 
-def title_logo():
-    """Rune Pika Sound Edition (PCSG00953): the subtitle strip under the logo (sprite TEXTURE0003, shown only by
-    the title.ark layout all_limited). Coral-to-pink letters, white outline, pale pink rim; the note from a
-    symbol font."""
-    from PIL import Image
-    from imagetext import render
-    st = _st(font='seguibl.ttf', size=40, fill=((242, 112, 92), (228, 62, 122)), outline=(255, 255, 255), ow=3,
-             outline2=(248, 196, 214), ow2=5)
-    box = (0, 258, 493, 325)
-
-    def edit(img):
-        parts = [render('Rune Pika', st, pad=8, crop=False), render('♪', replace(st, font='seguisym.ttf'), pad=8, crop=False),
-                 render('Sound Edition', st, pad=8, crop=False)]
-        parts = [p.crop((p.getbbox()[0], 0, p.getbbox()[2], p.height)) for p in parts]
-        gap = 6
-        line = Image.new('RGBA', (sum(p.width for p in parts) + gap * (len(parts) - 1), max(p.height for p in parts)))
-        x = 0
-        for p in parts:
-            line.alpha_composite(p, (x, (line.height - p.height) // 2))
-            x += p.width + gap
-        line = line.crop(line.getbbox())
-        w, h = box[2] - box[0] - 4, box[3] - box[1] - 2
-        k = min(1.0, h / line.height)
-        line = line.resize((round(line.width * k), round(line.height * k)), Image.LANCZOS)
-        if line.width > w:
-            line = line.resize((w, line.height), Image.LANCZOS)
-        img.paste((0, 0, 0, 0), box)
-        layer = Image.new('RGBA', img.size)
-        layer.paste(line, (box[0] + 4, box[1] + (box[3] - box[1] - line.height) // 2))
-        img.alpha_composite(layer.crop(box), box[:2])
-        return [box]
-    return edit
-
-
 EDITS = {
-    'data/title/logo.gxt': title_logo,
     'data/ui/hangar/hangar_00.gxt': hangar_00,
     'data/ui/hangar/hangar_graph_00.gxt': hangar_graph_00,
     'data/ui/hangar/hangar_graph.gxt': hangar_graph,
