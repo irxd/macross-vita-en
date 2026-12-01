@@ -3,9 +3,10 @@
 Differences from the original tool:
   * the module NID inside sceModuleInfo is NOT rewritten (keeps the game's original NID)
   * authid can be taken from FAGDec's self_auth.bin
-  * optional NPDRM info (control info 5, copied from the official SELF or made from the content ID). Without it the system
-    falls back to the title ID, so a game whose DLC sits under another title (param.sfo INSTALL_DIR_ADDCONT, like
-    the Macross Delta Scramble Rune Pika Sound Edition, PCSG00953 -> PCSG00947) finds no DLC.
+  * optional fields of the official SELF (official_info()): app version, minimum firmware and NPDRM info (control
+    info 5, or made from the content ID). Without the NPDRM info the system falls back to the title ID, so a game
+    whose DLC sits under another title (param.sfo INSTALL_DIR_ADDCONT, like the Macross Delta Scramble Rune Pika
+    Sound Edition, PCSG00953 -> PCSG00947) finds no DLC.
 Output: 0x1000-byte header area, then the whole ELF (uncompressed, segments at 0x1000 + p_offset as in an
 official SELF) or each segment zlib-compressed one after another (vita-make-fself layout).
 """
@@ -29,20 +30,25 @@ NPDRM_HEAD = bytes.fromhex('7f44524d800000010000000200000000')
 NPDRM_DIGEST = bytes.fromhex('3af8c898a2dfaf1c4cb4664adf784940')
 
 
-def npdrm_info(self_data: bytes):
-    """The NPDRM info body (0x100 bytes after the control info header) of an official SELF, or None."""
+def official_info(self_data: bytes):
+    """make_fself() arguments copied from an official SELF, or None: the app version (appinfo), the minimum
+    firmware (control info 4) and the NPDRM info body (control info 5, 0x100 bytes after its header)."""
     if self_data[:4] != b'SCE\0':
         return None
+    appinfo, = struct.unpack_from('<Q', self_data, 0x38)
+    info = {'version': struct.unpack_from('<Q', self_data, appinfo + 0x10)[0]}
     o, size = struct.unpack_from('<QQ', self_data, 0x68)       # controlinfo offset and size
     end = o + size
     while o < end:
         t, sz, nxt = struct.unpack_from('<IIQ', self_data, o)
+        if t == 4 and sz == SIZEOF['ci4']:
+            info['min_fw'], = struct.unpack_from('<I', self_data, o + 0x4c)
         if t == 5 and sz == SIZEOF['ci5']:
-            return self_data[o + 0x10:o + sz]
+            info['npdrm'] = self_data[o + 0x10:o + sz]
         if not nxt:
             break
         o += sz
-    return None
+    return info if len(info) == 3 else None
 
 
 def npdrm_from_content_id(content_id: str) -> bytes:
@@ -53,7 +59,7 @@ def npdrm_from_content_id(content_id: str) -> bytes:
 
 
 def make_fself(elf: bytes, authid=0x2F00000000000001, compress=True, self_type=SCE_SELF_TYPE_NPDRM,
-               npdrm=None) -> bytes:
+               npdrm=None, version=0x1000000000000, min_fw=0) -> bytes:
     e_type, = struct.unpack_from('<H', elf, 16)
     e_entry, e_phoff = struct.unpack_from('<II', elf, 24)
     e_phentsize, e_phnum = struct.unpack_from('<HH', elf, 42)
@@ -70,7 +76,7 @@ def make_fself(elf: bytes, authid=0x2F00000000000001, compress=True, self_type=S
     controlinfo_size = SIZEOF['ci4'] + SIZEOF['ci5'] + SIZEOF['ci6'] + SIZEOF['ci7']
 
     out = bytearray(HEADER_LEN)
-    struct.pack_into('<QIIQQ', out, 0x80, authid, 0, self_type, 0x1000000000000, 0)          # appinfo
+    struct.pack_into('<QIIQQ', out, 0x80, authid, 0, self_type, version, 0)                  # appinfo
     myhdr = bytearray(0x34)
     myhdr[0:8] = b'\x7fELF\x01\x01\x01\x00'
     struct.pack_into('<HHIIIIIHHHHHH', myhdr, 16, e_type, 0x28, 1, e_entry, 0x34, 0, 0x05000000,
@@ -82,6 +88,7 @@ def make_fself(elf: bytes, authid=0x2F00000000000001, compress=True, self_type=S
     p = controlinfo_offset
     ci4 = bytearray(SIZEOF['ci4']); struct.pack_into('<III', ci4, 0, 4, SIZEOF['ci4'], 1)
     ci4[0x10:0x24] = DIGEST_CONSTANT; ci4[0x24:0x44] = hashlib.sha256(elf).digest()
+    struct.pack_into('<I', ci4, 0x4c, min_fw)
     ci5 = bytearray(SIZEOF['ci5']); struct.pack_into('<III', ci5, 0, 5, SIZEOF['ci5'], 1)
     if npdrm:
         assert len(npdrm) == SIZEOF['ci5'] - 0x10

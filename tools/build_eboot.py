@@ -28,7 +28,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from fself import authid_from_self_auth, make_fself, npdrm_from_content_id, npdrm_info  # noqa: E402
+from fself import authid_from_self_auth, make_fself, npdrm_from_content_id, official_info  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FAG = ROOT / 'dump/eboot/patch/PCSG00947'
@@ -76,8 +76,10 @@ def patch(elf: bytes, table: dict) -> tuple[bytes, Counter]:
 SOUND_FLAG = 0x8146c4e8           # in PCSG00947's 1.02 ELF
 SOUND_FLAG_953 = 0x8146c504       # in PCSG00953's own 1.02 ELF (a separate build: addresses differ)
 # The SELF's NPDRM info (tools/fself.py) carries the content ID. Without it the Sound Edition finds no DLC: its DLC is
-# installed under PCSG00947 (param.sfo INSTALL_DIR_ADDCONT) and the system falls back to the title ID. The block is
-# copied from the update's official eboot.bin (with its signature, as tested on hardware), else made from the ID.
+# installed under PCSG00947 (param.sfo INSTALL_DIR_ADDCONT) and the system falls back to the title ID. The block, the
+# app version (1.02, not vita-make-fself's 1.00) and the minimum firmware (3.61) are copied from the update's official
+# eboot.bin (with its signature, as tested on hardware), else made from these values.
+VERSION_102, MIN_FW = 0x0001010200000000, 0x361
 CONTENT_ID = {'PCSG00947': 'JP0700-PCSG00947_00-MACROSSDS0000000', 'PCSG00953': 'JP0700-PCSG00953_00-MACROSSDSRSE0000'}
 FLAG_OFF, FLAG_ON = bytes.fromhex('0000a0e31eff2fe1'), bytes.fromhex('0100a0e31eff2fe1')
 
@@ -124,15 +126,17 @@ def main():
     if multi:       # short strings could also match stray bytes in code: every entry is expected once
         print(f'warning: entries replaced more than once: {multi}')
     self_path = a.self or ROOT / 'decrypted/patch' / a.title / 'eboot.bin'
-    npdrm = npdrm_info(self_path.read_bytes()) if self_path.is_file() else None
-    if npdrm is None:
-        print(f'warning: no official SELF at {self_path}: NPDRM info made from the content ID, without signature')
-        npdrm = npdrm_from_content_id(CONTENT_ID[a.title])
-    elif CONTENT_ID[a.title].encode() not in npdrm:
+    info = official_info(self_path.read_bytes()) if self_path.is_file() else None
+    if info is None:
+        print(f'warning: no official SELF at {self_path}: header fields made from the content ID, without signature')
+        info = {'npdrm': npdrm_from_content_id(CONTENT_ID[a.title]), 'version': VERSION_102, 'min_fw': MIN_FW}
+    elif CONTENT_ID[a.title].encode() not in info['npdrm']:
         raise ValueError(f'{self_path} is not the {a.title} eboot')
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / 'eboot.bin').write_bytes(make_fself(elf, authid=authid_from_self_auth(auth), compress=False,
-                                                      npdrm=npdrm))
+    (a.out / 'eboot.bin').write_bytes(make_fself(elf, authid=authid_from_self_auth(auth), compress=False, **info))
+    # rePatch gives a replaced eboot the capabilities in self_auth.bin next to it. Without it the game runs with
+    # default ones: it boots, but DLC from ux0:reAddcont fails and hides the installed DLC too (tested on hardware)
+    (a.out / 'self_auth.bin').write_bytes(auth.read_bytes())
     print(f'eboot.bin: {sum(used.values())} strings replaced ({len(used)} of {len(table)} entries)')
 
 
