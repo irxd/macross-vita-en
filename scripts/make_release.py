@@ -86,6 +86,8 @@ def original(tid, rel):
     """(origin, file) the patched file is made from; None for a local-only file (an eboot without its ELF)."""
     if rel == 'eboot.bin':          # the player gives FAGDec's decrypted ELF, not the encrypted SELF
         return ('eboot', elf(tid)) if elf(tid).is_file() else None
+    if rel == 'self_auth.bin':      # FAGDec writes it next to eboot.bin.elf; rePatch needs it next to eboot.bin
+        return ('eboot', elf(tid).with_name(rel)) if elf(tid).is_file() else None
     for origin, d in (('patch', ROOT / 'decrypted/patch' / tid), ('app', ROOT / 'decrypted/app' / tid)):
         if (d / rel).is_file():
             return origin, d / rel
@@ -149,7 +151,7 @@ def main():
                 continue
             origin, src = org
             src_sha, dst_sha = sha1(src), sha1(dst)
-            if src_sha == dst_sha:
+            if src_sha == dst_sha and rel != 'self_auth.bin':     # self_auth.bin: copied as is (a no-op patch)
                 skipped.append(f'{t}/{rel}')
                 continue
             name = rel + '.xdelta' if t == TID else f'{t}/{rel}.xdelta'

@@ -10,7 +10,8 @@ its name, size and SHA-1, then patched.
 
 Optional: FAGDec's eboot.bin.elf of the 1.02 update (ux0:FAGDec/patch/PCSG00947/eboot.bin.elf) gives the English
 for the few strings built into the game program (pause menu, mission terrain, set-bonus levels). Without it,
-those stay Japanese and everything else is patched as usual.
+those stay Japanese and everything else is patched as usual. Keep FAGDec's self_auth.bin next to eboot.bin.elf:
+it is copied next to the patched eboot.bin, where rePatch needs it (DLC in ux0:reAddcont fails without it).
 
 Output: <out>/rePatch/PCSG00947/... (default out: the current folder). Copy that rePatch folder to ux0: on the
 Vita (needs the rePatch plugin).
@@ -214,10 +215,11 @@ def main():
     def find(e):
         rel, want = e['source']['path'], e['source']['sha1']
         for folder in a.folders:
-            if folder.is_file():        # a file given directly (eboot.bin.elf)
-                if (folder.name.lower() == rel.lower() and folder.stat().st_size == e['source']['size']
-                        and sha1(folder) == want):
-                    return folder
+            if folder.is_file():        # a file given directly (eboot.bin.elf; self_auth.bin is found next to it)
+                for cand in (folder, folder.parent / rel):
+                    if (cand.is_file() and cand.name.lower() == rel.lower()
+                            and cand.stat().st_size == e['source']['size'] and sha1(cand) == want):
+                        return cand
                 continue
             parts = rel.split('/')      # patch/data/pack.idx, data/pack.idx or pack.idx inside the folder
             for cand in (folder.joinpath(*parts[k:]) for k in range(len(parts))):
@@ -239,8 +241,12 @@ def main():
         src = find(e)
         if not src and e['source']['origin'] == 'eboot':
             skipped_eboot = True
-            print(f'[{i}/{len(mine)}] skipped eboot.bin (optional: add the 1.02 eboot.bin.elf from FAGDec, '
-                  f'SHA-1 {want}, for the English pause menu and a few labels)')
+            if rel == 'self_auth.bin':
+                print(f'[{i}/{len(mine)}] skipped self_auth.bin (put FAGDec\'s self_auth.bin next to eboot.bin.elf, '
+                      f'SHA-1 {want}: rePatch needs it with the patched eboot.bin, for DLC in ux0:reAddcont)')
+            else:
+                print(f'[{i}/{len(mine)}] skipped eboot.bin (optional: add the 1.02 eboot.bin.elf from FAGDec, '
+                      f'SHA-1 {want}, for the English pause menu and a few labels)')
             continue
         if not src:
             print(f'[{i}/{len(mine)}] MISSING {rel} (need the decrypted '
