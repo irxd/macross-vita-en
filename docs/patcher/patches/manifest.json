@@ -1,5 +1,5 @@
 {
- "version": "0.2.0",
+ "version": "0.2.1",
  "titleId": "PCSG00947",
  "titleIds": [
   "PCSG00947",
@@ -37,8 +37,8 @@
    },
    "target": {
     "path": "rePatch/PCSG00947/patch/data/data.apk",
-    "size": 48027888,
-    "sha1": "cb07fa93410a5f5a3b9d33c7c1d9e8494818b4ce"
+    "size": 47930624,
+    "sha1": "86cd3a73be2291420eceb2d0ad66caab6494e4dd"
    }
   },
   {
@@ -54,8 +54,8 @@
    },
    "target": {
     "path": "rePatch/PCSG00947/patch/data/data_rom.apk",
-    "size": 90923376,
-    "sha1": "1de4fdb910e1e0dc4e9be0bab48768e25c4af2df"
+    "size": 90842480,
+    "sha1": "b27e48095cc01b3d4d370874b88e494a6ed1cdee"
    }
   },
   {
@@ -71,8 +71,8 @@
    },
    "target": {
     "path": "rePatch/PCSG00947/patch/data/pack.idx",
-    "size": 117472,
-    "sha1": "042eb4d51fa66da46f99a72bf114bb4e8ab7f337"
+    "size": 116560,
+    "sha1": "c9d85be6923a49384fcb5cb58b4726c135d737c6"
    }
   },
   {
@@ -105,8 +105,8 @@
    },
    "target": {
     "path": "rePatch/PCSG00953/patch/data/data.apk",
-    "size": 48034032,
-    "sha1": "bb31af88d5986445739fca9bba91515616ff128a"
+    "size": 47936768,
+    "sha1": "86d35c29dac85817ae50710c157d82d532314f76"
    }
   },
   {
@@ -122,8 +122,8 @@
    },
    "target": {
     "path": "rePatch/PCSG00953/patch/data/data_rom.apk",
-    "size": 90923376,
-    "sha1": "c8dad5f2fd64d73c71e890dd4bea1ac6af92baea"
+    "size": 90842480,
+    "sha1": "200627060000ed294162d8f51ec9540259fe3d22"
    }
   },
   {
@@ -139,8 +139,8 @@
    },
    "target": {
     "path": "rePatch/PCSG00953/patch/data/pack.idx",
-    "size": 117472,
-    "sha1": "a4317d77c753bfaad1f3399e60a0b60c6b6bf364"
+    "size": 116560,
+    "sha1": "e6f756613aa12d89a3c17fd77cc90ae5d06d9bde"
    }
   }
  ]
