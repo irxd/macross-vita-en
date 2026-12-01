@@ -48,6 +48,11 @@ and `ending_limited.ark`. So each edition's eboot patch starts from its own FAGD
 by hash). `build_eboot.py --title PCSG00953` checks the flag (and sets it if given PCSG00947's ELF). Vita3K:
 `vita3k_install.py --title PCSG00953 --base [--original-eboot]`.
 
+DLC with the patched eboot (fixed in 0.2.3): rePatch gives a replaced eboot the capabilities of the `self_auth.bin`
+next to it (rePatch-reDux0 `ksceSblAuthMgrAuthHeaderForKernel` hook), so `self_auth.bin` (FAGDec) is shipped next to
+`eboot.bin` (no-op patch, origin `eboot`). The fself also keeps the official SELF's NPDRM info (content ID), app
+version and minimum firmware (`fself.official_info`): the Sound Edition's DLC sits under PCSG00947.
+
 ## Local data (not in git)
 
 ```

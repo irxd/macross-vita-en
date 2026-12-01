@@ -75,19 +75,20 @@ stay Japanese; everything else is still patched.
 
 1. Open FAGDec, select the game and press ✕.
 2. Select the **update** eboot, `ux0:patch/PCSG00947/eboot.bin`, and press ✕.
-3. Copy the `eboot.bin.elf` it made (in `ux0:FAGDec/patch/PCSG00947/`) to your PC.
+3. Copy the `eboot.bin.elf` and `self_auth.bin` it made (in `ux0:FAGDec/patch/PCSG00947/`) to your PC.
+   rePatch needs `self_auth.bin` next to the patched eboot: without it, DLC in `ux0:reAddcont` doesn't load.
 
 **2. Patch**
 
 1. Open the **[web patcher](https://irxd.github.io/macross-vita-en/)** in Chrome or Edge.
 2. Choose the folder with the update files under **Update 1.02 files**. If you made `eboot.bin.elf`, choose it
-   under **Game program (eboot)**.
+   and `self_auth.bin` (select both) under **Game program (eboot)**.
 3. Press **Patch**. You get a `rePatch` folder (or a zip with it). Nothing is uploaded.
 
 **3. Copy to the Vita**
 
 Copy the `rePatch` folder to `ux0:` so the files end up in `ux0:rePatch/PCSG00947/patch/data/` (and
-`ux0:rePatch/PCSG00947/eboot.bin` if you patched the eboot). Start the game. Your files in `ux0:app` and
+`ux0:rePatch/PCSG00947/eboot.bin` and `self_auth.bin` if you patched the eboot). Start the game. Your files in `ux0:app` and
 `ux0:patch` are not changed.
 
 **4. Optional: English game name on the home screen**
@@ -111,7 +112,8 @@ Copy the `rePatch` folder to `ux0:` so the files end up in `ux0:rePatch/PCSG0094
    ```
 
    The update path can be the decrypted `ux0:patch/PCSG00947` folder, its `patch/data` folder, or any folder
-   holding the three files. Leave out the `eboot.bin.elf` path if you don't have it.
+   holding the three files. Leave out the `eboot.bin.elf` path if you don't have it; keep `self_auth.bin` next to
+   it (it's copied next to the patched `eboot.bin`).
 
    It finds each file by its name and checksum, patches it, and writes `out\rePatch\PCSG00947\...`
    (Sound Edition: add `--title PCSG00953` for `out\rePatch\PCSG00953\...`).
@@ -133,9 +135,9 @@ restart the Vita.
   please report them with a screenshot.
 - Without the FAGDec `eboot.bin.elf`, the pause menu and a few labels stay Japanese.
 - Made for and tested on a real PS Vita. Playing on an emulator such as Vita3K is untested (it may well work).
-- Rune Pika Sound Edition: its DLC is installed under `ux0:addcont/PCSG00947/` and works there. Don't keep a
-  `ux0:reAddcont/PCSG00953/` folder: with it, rePatch hides the DLC and the Extra missions disappear. (Before 0.2.3,
-  the patched eboot hid this DLC too: update to 0.2.3.)
+- DLC disappearing with the patched eboot (Rune Pika Sound Edition, fixed in 0.2.3): make sure
+  `ux0:rePatch/<title ID>/` has `self_auth.bin` next to `eboot.bin`. Without it, DLC in `ux0:reAddcont` fails and
+  hides the installed DLC too.
 
 ## Screenshots
 

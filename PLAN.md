@@ -174,8 +174,11 @@ Facts from research:
 - [x] v0.2.3 (2026-12-02): the Sound Edition's DLC (8 Extra missions, paid songs) disappeared with the patched
       eboot (Reddit report): the fake-signed SELF had an empty NPDRM info block, and without the content ID the
       system looks for DLC under PCSG00953 instead of PCSG00947 (param.sfo INSTALL_DIR_ADDCONT). build_eboot
-      now copies the block from the update's official eboot.bin (tested on hardware). A ux0:reAddcont/PCSG00953
-      folder hides the DLC too
+      now copies the block, the app version (1.02) and the minimum firmware from the update's official eboot.bin.
+      Second cause, found in rePatch's source: rePatch gives a replaced eboot the capabilities in the self_auth.bin
+      next to it; without it, DLC in ux0:reAddcont (the 10 special-paint packs of the 953 dump) fails and hides the
+      installed DLC too. self_auth.bin (FAGDec) is now part of the output (a no-op patch, 24 bytes): tested on
+      hardware, missions and special paints both show
 - [ ] Publish: `git add -f docs/patcher/patches`, GitHub repo + Pages (`irxd/macross-vita-en`), release zip
 - [x] Hardware test: the rePatch build (data + eboot) boots and runs on a real Vita (2026-11-21)
 - [x] Hardware test, Rune Pika Sound Edition (PCSG00953): its rePatch build (data + its own eboot) runs on a real
