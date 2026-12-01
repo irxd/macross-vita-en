@@ -109,12 +109,12 @@
       <svg class="st" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
       <span class="label">Update 1.02 files<small></small></span><span class="meta">Choose folder</span>
     </button>
-    <button class="row" type="button" data-slot="eboot" data-hint="Optional: eboot.bin.elf of 1.02 from FAGDec (pause menu, a few labels)" title="FAGDec output of ux0:patch/&lt;title ID&gt;/eboot.bin, in ux0:FAGDec/patch/&lt;title ID&gt;/. Without it the pause menu and a few labels stay in Japanese.">
+    <button class="row" type="button" data-slot="eboot" data-hint="Optional: eboot.bin.elf and self_auth.bin of 1.02 from FAGDec (pause menu, a few labels)" title="FAGDec output of ux0:patch/&lt;title ID&gt;/eboot.bin, in ux0:FAGDec/patch/&lt;title ID&gt;/: choose both eboot.bin.elf and self_auth.bin. rePatch needs self_auth.bin next to the patched eboot.bin. Without the eboot the pause menu and a few labels stay in Japanese.">
       <svg class="st" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
       <span class="label">Game program (eboot)<small></small></span><span class="meta">Choose file</span>
     </button>
     <input id="dir-patch" type="file" webkitdirectory multiple hidden>
-    <input id="file-eboot" type="file" accept=".elf" hidden>
+    <input id="file-eboot" type="file" accept=".elf,.bin" multiple hidden>
     <div class="sep"></div>
     <label class="row" id="edition-row">
       <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>

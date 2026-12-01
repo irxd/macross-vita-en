@@ -21,7 +21,7 @@
    "target": {
     "path": "rePatch/PCSG00947/eboot.bin",
     "size": 15641252,
-    "sha1": "a1d341340d80f2c234f34302581bafed9b7f880d"
+    "sha1": "27fd589109ca449e49b1f5fce8d9af3a36e5220f"
    }
   },
   {
@@ -76,6 +76,23 @@
    }
   },
   {
+   "patch": "self_auth.bin.xdelta",
+   "titleIds": [
+    "PCSG00947"
+   ],
+   "source": {
+    "path": "self_auth.bin",
+    "origin": "eboot",
+    "size": 144,
+    "sha1": "ae2bb52818e9511d45b83aabc77518e3b52a3bbf"
+   },
+   "target": {
+    "path": "rePatch/PCSG00947/self_auth.bin",
+    "size": 144,
+    "sha1": "ae2bb52818e9511d45b83aabc77518e3b52a3bbf"
+   }
+  },
+  {
    "patch": "PCSG00953/eboot.bin.xdelta",
    "titleIds": [
     "PCSG00953"
@@ -89,7 +106,7 @@
    "target": {
     "path": "rePatch/PCSG00953/eboot.bin",
     "size": 15641428,
-    "sha1": "7a67dee49322dc15a7234bfcff0730655da04096"
+    "sha1": "bbd844a0eee998283179aa2c33dd1142cbacd93b"
    }
   },
   {
@@ -141,6 +158,23 @@
     "path": "rePatch/PCSG00953/patch/data/pack.idx",
     "size": 116528,
     "sha1": "a39c4f3fe842bfd9d939663626b978ef5d51d4f6"
+   }
+  },
+  {
+   "patch": "PCSG00953/self_auth.bin.xdelta",
+   "titleIds": [
+    "PCSG00953"
+   ],
+   "source": {
+    "path": "self_auth.bin",
+    "origin": "eboot",
+    "size": 144,
+    "sha1": "9d360f5526639a4d36429290b861430f3918e761"
+   },
+   "target": {
+    "path": "rePatch/PCSG00953/self_auth.bin",
+    "size": 144,
+    "sha1": "9d360f5526639a4d36429290b861430f3918e761"
    }
   }
  ]

@@ -115,7 +115,7 @@ function render() {
     el.classList.toggle('ok', total > 0 && n === total);
     el.disabled = state.busy;
     el.querySelector('small').textContent = !total ? 'Not needed for this version'
-      : origin === 'eboot' ? (n ? 'eboot.bin.elf found' : el.dataset.hint)
+      : origin === 'eboot' ? ebootNote(el)
       : n ? `${n} of ${total} files found` : el.dataset.hint;
     el.querySelector('.meta').textContent = n === total && total ? 'Done' : origin === 'eboot' ? 'Choose file' : 'Choose folder';
   }
@@ -147,6 +147,16 @@ function render() {
     else if (miss.length) setStatus(`${have} of ${all} files found`, 'Add the missing update files');
     else setStatus('Ready to patch', zip ? 'Creates a zip with the rePatch folder' : 'You\'ll pick where to save it');
   }
+}
+
+// FAGDec's eboot.bin.elf and self_auth.bin: rePatch needs self_auth.bin next to the patched eboot.bin (without it,
+// DLC in ux0:reAddcont fails and hides the installed DLC)
+function ebootNote(el) {
+  const name = (e) => e.source.path.split('/').at(-1);
+  const have = entries('eboot').filter((e) => state.found.has(e.patch)).map(name);
+  const need = entries('eboot').filter((e) => !state.found.has(e.patch)).map(name);
+  if (!have.length) return el.dataset.hint;
+  return have.join(' and ') + ' found' + (need.length ? `: also choose ${need.join(' and ')} (same FAGDec folder)` : '');
 }
 
 /** Found files whose patch fits the chosen edition. */
