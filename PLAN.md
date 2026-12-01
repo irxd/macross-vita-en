@@ -1,6 +1,6 @@
 # Plan: Macross Delta Scramble English patch
 
-Status: **v0.2.1, test release** (2026-12-01). The full pipeline works: `tools/build_patch.py` writes
+Status: **v0.2.2, test release** (2026-12-01). The full pipeline works: `tools/build_patch.py` writes
 patched update archives with English text and smaller Latin glyphs, for both editions (PCSG00947, PCSG00953). All game text is translated (2,068 strings; common, menu, item,
 result, system, mission, skill, story...). Menu, hangar, shop, options, result, HUD and operator textures are English. Eboot strings and the release
 pipeline (xdelta, web patcher, README) are done; both editions tested on a real Vita. Next: play-through review.
@@ -169,6 +169,8 @@ Facts from research:
       only really changed files are written, and added base bundles hold only their changed files (the rest stays
       in the base game; Vita3K mission: full HUD incl. anti-missile gauge). `tools/check_leaks.py` (run by
       make_release) fails the release if any unchanged game file would be in a patch. 8 patches, 12.6 MB
+- [x] v0.2.2 (2026-12-01): the Sound Edition logo strip (ルンピカ♪サウンドエディション in `title/logo.gxt`) is
+      kept in Japanese (user's choice, like the main logo): the English strip edit was removed
 - [ ] Publish: `git add -f docs/patcher/patches`, GitHub repo + Pages (`irxd/macross-vita-en`), release zip
 - [x] Hardware test: the rePatch build (data + eboot) boots and runs on a real Vita (2026-11-21)
 - [x] Hardware test, Rune Pika Sound Edition (PCSG00953): its rePatch build (data + its own eboot) runs on a real

@@ -42,7 +42,7 @@ Same content as PCSG00947 (text, images, fonts), but not the same bytes: its gam
 (`data/mtfx`) and add `bgm_premium_edition.acb` and its audio. So each edition is built on its own files
 (`build_patch.py --title PCSG00953`) and gets its own patches (make_release per title, manifest `titleIds`). The
 **edition is built into the eboot**: IsSoundEdition() (0x8146c4e8 in the 1.02 ELF) returns 0 in PCSG00947's. It picks the
-`all_limited` title layout (Sound Edition strip in `title/logo.gxt`, English in images_ui.py), the premium songs
+`all_limited` title layout (Sound Edition strip in `title/logo.gxt`, kept in Japanese by choice), the premium songs
 and `ending_limited.ark`. So each edition's eboot patch starts from its own FAGDec ELF
 (`dump/eboot/patch/PCSG00953/`, a separate build: IsSoundEdition() at 0x8146c504 returns 1; the strings are found
 by hash). `build_eboot.py --title PCSG00953` checks the flag (and sets it if given PCSG00947's ELF). Vita3K:
@@ -82,7 +82,7 @@ python -P -X utf8 tools/build_text.py stats     # translated/missing per table, 
 python -P -X utf8 tools/build_images.py --preview <dir>     # texture edits as PNG
 python -P -X utf8 tools/build_patch.py          # -> build/rePatch/PCSG00947/patch/data/{pack.idx,data.apk,data_rom.apk}
 python -P -X utf8 tools/build_eboot.py          # text/eboot.json -> build/rePatch/PCSG00947/eboot.bin (fself)
-python -P -X utf8 scripts/make_release.py 0.2.1  # all builds + xdelta patches -> release/, docs/patcher/patches/
+python -P -X utf8 scripts/make_release.py 0.2.2  # all builds + xdelta patches -> release/, docs/patcher/patches/
 python -P scripts/vita3k_install.py             # copy the build into Vita3K (--base --dlc first time, --original undo)
 powershell -ExecutionPolicy Bypass -File scripts\vita3k_drive.ps1 -Exe C:\Users\krism\Downloads\Vita\vita3k\Vita3K.exe -Out <prefix> -Steps "w58 k:C w8 ..."
 ```
