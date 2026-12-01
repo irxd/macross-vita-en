@@ -1,6 +1,6 @@
 # Plan: Macross Delta Scramble English patch
 
-Status: **v0.2.0, test release** (2026-11-29). The full pipeline works: `tools/build_patch.py` writes
+Status: **v0.2.1, test release** (2026-12-01). The full pipeline works: `tools/build_patch.py` writes
 patched update archives with English text and smaller Latin glyphs, for both editions (PCSG00947, PCSG00953). All game text is translated (2,068 strings; common, menu, item,
 result, system, mission, skill, story...). Menu, hangar, shop, options, result, HUD and operator textures are English. Eboot strings and the release
 pipeline (xdelta, web patcher, README) are done; both editions tested on a real Vita. Next: play-through review.
@@ -163,6 +163,12 @@ Facts from research:
 - [x] English game name "Macross Delta Scramble" (`tools/rename_title.py`, `tools/build_sfo.py`)
 - [x] v0.1.0 builds: 4 patches, 5.1 MB; apply_patches output byte-identical to `build/` (never published)
 - [x] v0.2.0 (2026-11-29): both editions, 8 patches (12.9 MB); ending credits kept Japanese
+- [x] v0.2.1 (2026-12-01): the patches no longer carry unchanged game files. Before, the base-game bundles the
+      update lacks (`hud`, `systext`, `battle_text_gop`) were added whole, and 13 untranslated text tables were
+      copied into the update TOC: 22 unchanged files (~880 KB) went into the xdelta patches as literal data. Now
+      only really changed files are written, and added base bundles hold only their changed files (the rest stays
+      in the base game; Vita3K mission: full HUD incl. anti-missile gauge). `tools/check_leaks.py` (run by
+      make_release) fails the release if any unchanged game file would be in a patch. 8 patches, 12.6 MB
 - [ ] Publish: `git add -f docs/patcher/patches`, GitHub repo + Pages (`irxd/macross-vita-en`), release zip
 - [x] Hardware test: the rePatch build (data + eboot) boots and runs on a real Vita (2026-11-21)
 - [x] Hardware test, Rune Pika Sound Edition (PCSG00953): its rePatch build (data + its own eboot) runs on a real
