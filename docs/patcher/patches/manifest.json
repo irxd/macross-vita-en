@@ -1,5 +1,5 @@
 {
- "version": "0.2.2",
+ "version": "0.2.3",
  "titleId": "PCSG00947",
  "titleIds": [
   "PCSG00947",
@@ -21,7 +21,7 @@
    "target": {
     "path": "rePatch/PCSG00947/eboot.bin",
     "size": 15641252,
-    "sha1": "8a76c5062de7265dd4f6b2a8120051c1a0a2c911"
+    "sha1": "a1d341340d80f2c234f34302581bafed9b7f880d"
    }
   },
   {
@@ -89,7 +89,7 @@
    "target": {
     "path": "rePatch/PCSG00953/eboot.bin",
     "size": 15641428,
-    "sha1": "99b9d4ac80914a2bc146b49a92150331f612c7ab"
+    "sha1": "7a67dee49322dc15a7234bfcff0730655da04096"
    }
   },
   {
