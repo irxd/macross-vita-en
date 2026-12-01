@@ -3,6 +3,9 @@
 Differences from the original tool:
   * the module NID inside sceModuleInfo is NOT rewritten (keeps the game's original NID)
   * authid can be taken from FAGDec's self_auth.bin
+  * optional NPDRM info (control info 5, copied from the official SELF or made from the content ID). Without it the system
+    falls back to the title ID, so a game whose DLC sits under another title (param.sfo INSTALL_DIR_ADDCONT, like
+    the Macross Delta Scramble Rune Pika Sound Edition, PCSG00953 -> PCSG00947) finds no DLC.
 Output: 0x1000-byte header area, then the whole ELF (uncompressed, segments at 0x1000 + p_offset as in an
 official SELF) or each segment zlib-compressed one after another (vita-make-fself layout).
 """
@@ -20,7 +23,37 @@ def authid_from_self_auth(path):
     return struct.unpack_from('<Q', open(path, 'rb').read(), 0)[0]
 
 
-def make_fself(elf: bytes, authid=0x2F00000000000001, compress=True, self_type=SCE_SELF_TYPE_NPDRM) -> bytes:
+# NPDRM info header as in the official SELFs (magic, finalized flag, drm type) and the 16 bytes after the content ID,
+# identical in both Macross Delta Scramble editions' 1.02 eboots. The official block ends with a 0x28-byte signature.
+NPDRM_HEAD = bytes.fromhex('7f44524d800000010000000200000000')
+NPDRM_DIGEST = bytes.fromhex('3af8c898a2dfaf1c4cb4664adf784940')
+
+
+def npdrm_info(self_data: bytes):
+    """The NPDRM info body (0x100 bytes after the control info header) of an official SELF, or None."""
+    if self_data[:4] != b'SCE\0':
+        return None
+    o, size = struct.unpack_from('<QQ', self_data, 0x68)       # controlinfo offset and size
+    end = o + size
+    while o < end:
+        t, sz, nxt = struct.unpack_from('<IIQ', self_data, o)
+        if t == 5 and sz == SIZEOF['ci5']:
+            return self_data[o + 0x10:o + sz]
+        if not nxt:
+            break
+        o += sz
+    return None
+
+
+def npdrm_from_content_id(content_id: str) -> bytes:
+    """An NPDRM info body with the content ID but without the official signature."""
+    cid = content_id.encode('ascii')
+    assert len(cid) == 36, content_id
+    return (NPDRM_HEAD + cid.ljust(0x30, b'\0') + NPDRM_DIGEST).ljust(SIZEOF['ci5'] - 0x10, b'\0')
+
+
+def make_fself(elf: bytes, authid=0x2F00000000000001, compress=True, self_type=SCE_SELF_TYPE_NPDRM,
+               npdrm=None) -> bytes:
     e_type, = struct.unpack_from('<H', elf, 16)
     e_entry, e_phoff = struct.unpack_from('<II', elf, 24)
     e_phentsize, e_phnum = struct.unpack_from('<HH', elf, 42)
@@ -50,6 +83,9 @@ def make_fself(elf: bytes, authid=0x2F00000000000001, compress=True, self_type=S
     ci4 = bytearray(SIZEOF['ci4']); struct.pack_into('<III', ci4, 0, 4, SIZEOF['ci4'], 1)
     ci4[0x10:0x24] = DIGEST_CONSTANT; ci4[0x24:0x44] = hashlib.sha256(elf).digest()
     ci5 = bytearray(SIZEOF['ci5']); struct.pack_into('<III', ci5, 0, 5, SIZEOF['ci5'], 1)
+    if npdrm:
+        assert len(npdrm) == SIZEOF['ci5'] - 0x10
+        ci5[0x10:] = npdrm
     ci6 = bytearray(SIZEOF['ci6']); struct.pack_into('<IIII', ci6, 0, 6, SIZEOF['ci6'], 1, 0)
     struct.pack_into('<I', ci6, 0x10, 1)                                                       # is_used
     ci7 = bytearray(SIZEOF['ci7']); struct.pack_into('<II', ci7, 0, 7, SIZEOF['ci7'])
