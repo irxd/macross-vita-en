@@ -128,6 +128,9 @@ def main():
         for t in titles:
             build(t)
 
+    # the patches must not carry unchanged game files (tools/check_leaks.py)
+    run(sys.executable, '-P', '-X', 'utf8', ROOT / 'tools/check_leaks.py', *titles)
+
     # 2. xdelta: original -> patched, one patch per changed file
     out = ROOT / 'release' / f'{NAME}-{a.version}'
     if out.exists():
