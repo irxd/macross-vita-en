@@ -133,6 +133,9 @@ restart the Vita.
   please report them with a screenshot.
 - Without the FAGDec `eboot.bin.elf`, the pause menu and a few labels stay Japanese.
 - Made for and tested on a real PS Vita. Playing on an emulator such as Vita3K is untested (it may well work).
+- Rune Pika Sound Edition: its DLC is installed under `ux0:addcont/PCSG00947/` and works there. Don't keep a
+  `ux0:reAddcont/PCSG00953/` folder: with it, rePatch hides the DLC and the Extra missions disappear. (Before 0.2.3,
+  the patched eboot hid this DLC too: update to 0.2.3.)
 
 ## Screenshots
 
